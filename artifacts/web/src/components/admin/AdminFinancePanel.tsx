@@ -91,6 +91,7 @@ export default function AdminFinancePanel({
   const [workspace,setWorkspace]=useState<FinanceWorkspace>();
   const [ledgerData,setLedgerData]=useState<FinanceLedgerData>();
   const [workspaceError,setWorkspaceError]=useState("");
+  const [projectMessage,setProjectMessage]=useState("");
   const loadWorkspace=useCallback(async()=>{
     try{setWorkspace(await adminApi<FinanceWorkspace>("/finance/workspace"));setWorkspaceError("");}
     catch(err){setWorkspaceError(err instanceof Error?err.message:"Storico non disponibile.");}
@@ -126,6 +127,24 @@ export default function AdminFinancePanel({
 
   const saveProject = (input: FinanceProjectInput | FinanceProjectUpdate, id?: string) =>
     id ? onUpdateProject(id, input as FinanceProjectUpdate) : onCreateProject(input as FinanceProjectInput);
+
+  useEffect(()=>{
+    if(data?.clients.length)setProjectMessage("");
+  },[data?.clients.length]);
+
+  const openProjectEditor = () => {
+    setSection("clients");
+    setFilter("all");
+    if (data?.clients.length) {
+      setClientEditor(null);
+      setProjectEditor("new");
+      setProjectMessage("");
+      return;
+    }
+    setProjectEditor(null);
+    setClientEditor("new");
+    setProjectMessage("Per aggiungere un lavoro, registra prima il cliente.");
+  };
 
   const renderProject = (project: AdminFinanceProject) => {
     const projectEntries = visibleEntries.filter((entry) => entry.projectId === project.id);
@@ -228,10 +247,13 @@ export default function AdminFinancePanel({
         {([["balance","Panoramica e bilancio"],["clients","Clienti e lavori"],["suppliers","Fornitori e spese"],["receipts","Incassi, rate e canoni"],["quotes","Preventivi"],["schedule","Scadenzario"],["documents","Documenti fiscali"],["reports","Report"],["verification","Verifica dati"],["settings","Impostazioni"]] as const).map(([value,label])=><button key={value} type="button" aria-pressed={section===value} data-testid={`button-finance-section-${value}`} onClick={()=>{setSection(value);setFilter("all");}} className={`rounded-xl px-4 py-2 text-sm font-semibold ${section===value?"bg-indigo-600 text-white":"border bg-white text-slate-600"}`}>{label}</button>)}
       </nav>
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" variant="outline" disabled={busy} onClick={()=>{setSection("clients");setClientEditor("new");}}>Aggiungi cliente</Button>
-        <Button size="sm" variant="outline" disabled={busy||!data?.clients.length} onClick={()=>{setSection("clients");setProjectEditor("new");}}>Aggiungi lavoro</Button>
+        <Button size="sm" variant="outline" disabled={busy} onClick={()=>{setSection("clients");setClientEditor("new");setProjectMessage("");}}>Aggiungi cliente</Button>
+        <Button size="sm" variant="outline" disabled={busy||loading} onClick={openProjectEditor} data-testid="button-open-finance-project">
+          Aggiungi lavoro
+        </Button>
         <Button size="sm" disabled={busy} onClick={()=>setSection("receipts")} data-testid="button-new-finance-entry">Apri incassi, rate e spese</Button>
       </div>
+      {projectMessage&&<p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{projectMessage}</p>}
       {(section==="balance"||section==="receipts"||section==="suppliers")&&<FinanceLedgerPanel
         month={month} clients={data?.clients??[]} projects={data?.projects??[]} suppliers={workspace?.suppliers??[]} onRefresh={onRefresh}
       />}
@@ -311,7 +333,7 @@ export default function AdminFinancePanel({
                 Lavori e movimenti collegati sono raggruppati sotto il rispettivo cliente.
               </p>
             </div>
-            <Button size="sm" onClick={() => setProjectEditor("new")} disabled={busy || !data?.clients.length} title={!data?.clients.length ? "Aggiungi prima un cliente" : undefined} data-testid="button-new-finance-project">
+            <Button size="sm" onClick={openProjectEditor} disabled={busy||loading} data-testid="button-new-finance-project">
               Nuovo lavoro
             </Button>
           </div>
