@@ -111,7 +111,7 @@ test("controllo economico persistente e protetto, senza modifiche ai servizi pub
       assert.equal((await request(`/admin/finance/reminders/${due.id}`)).status,200);
     });
     await t.test("canoni espliciti, idempotenti e mai incassati automaticamente",async()=>{
-      const r=await json("/admin/finance/recurring","POST",{clientId:customer.id,projectId:project.id,direction:"income",category:"monthly_fee",description:prefix,amountCents:1000,intervalMonths:1,state:"active",startDate:today,nextDate:today});
+      const r=await json("/admin/finance/recurring","POST",{projectId:project.id,direction:"income",category:"monthly_fee",description:prefix,amountCents:1000,intervalMonths:1,state:"active",startDate:today,nextDate:today});
       const first=await json(`/admin/finance/recurring/${r.id}/generate`,"POST",{dueDate:today});
       const repeated=await json(`/admin/finance/recurring/${r.id}/generate`,"POST",{dueDate:today});
       assert.equal(first.id,repeated.id);
@@ -124,6 +124,7 @@ test("controllo economico persistente e protetto, senza modifiche ai servizi pub
       assert.equal((await request(`/admin/finance/recurring/${r.id}/generate`,"POST",{dueDate:today})).status,400);
       const workspace=await json("/admin/finance/workspace");
       assert.equal(workspace.recurring.find((item:any)=>item.id===r.id).state,"suspended");
+      assert.equal(workspace.recurring.find((item:any)=>item.id===r.id).clientId,customer.id);
       ledger=await json(`/admin/finance/ledger?month=${month}`);
       assert.equal(ledger.obligations.find((item:any)=>item.id===first.id).amountCents,1000);
     });
@@ -523,6 +524,47 @@ test("controllo economico persistente e protetto, senza modifiche ai servizi pub
       assert.equal((await request("/admin/finance/ledger/movements","POST",{
         movementDate:today,direction:"income",amountCents:20001,accountId:ledgerAccountId,
         clientId:ledgerClientId,projectId:project.id,category:"balance",allocations:[],
+      })).status,400);
+    });
+    await t.test("canone fisso del cliente resta da incassare anche dopo il saldo del lavoro",async()=>{
+      const paidProject=await json("/admin/finance/projects","POST",{
+        clientId:ledgerClientId,name:`${prefix}_ledger_lavoro_saldato`,totalAmountCents:10000,paymentType:"single",
+      });
+      await json(`/admin/finance/projects/${paidProject.id}`,"PATCH",{details:{
+        amountKnown:true,commercialState:"confirmed",agreementConfirmed:true,confirmedDate:today,creditReview:false,extraCents:0,
+      }});
+      await json("/admin/finance/ledger/movements","POST",{
+        movementDate:today,direction:"income",amountCents:10000,accountId:ledgerAccountId,
+        clientId:ledgerClientId,projectId:paidProject.id,category:"balance",note:`${prefix}_ledger saldo lavoro`,allocations:[],
+      });
+      const before=await json(`/admin/finance/ledger?month=${month}`);
+      assert.equal(before.obligations.find((item:any)=>item.projectId===paidProject.id)?.remainingCents,0);
+      const recurring=await json("/admin/finance/recurring","POST",{
+        clientId:ledgerClientId,direction:"income",category:"monthly_fee",description:prefix,
+        amountCents:5000,intervalMonths:1,state:"active",startDate:today,nextDate:today,endDate:today,
+      });
+      const after=await json(`/admin/finance/ledger?month=${month}`);
+      const monthly=after.obligations.find((item:any)=>item.sourceType==="recurring"&&item.sourceId===recurring.id);
+      assert.ok(monthly);
+      assert.equal(monthly.clientId,ledgerClientId);
+      assert.equal(monthly.projectId,null);
+      assert.equal(monthly.remainingCents,5000);
+      assert.equal(after.summary.soldCents-before.summary.soldCents,5000);
+      assert.equal(after.summary.receivedCents-before.summary.receivedCents,0);
+      assert.equal(after.summary.receivableCents-before.summary.receivableCents,5000);
+      const clientBalance=after.clientBalances.find((item:any)=>item.clientId===ledgerClientId);
+      const previousClientBalance=before.clientBalances.find((item:any)=>item.clientId===ledgerClientId);
+      assert.equal(clientBalance.soldCents-previousClientBalance.soldCents,5000);
+      assert.equal(clientBalance.receivableCents-previousClientBalance.receivableCents,5000);
+      const workspace=await json("/admin/finance/workspace");
+      const savedContract=workspace.recurring.find((item:any)=>item.id===recurring.id);
+      assert.equal(savedContract.clientId,ledgerClientId);
+      assert.equal(savedContract.projectId,null);
+      assert.equal(savedContract.endDate,today);
+      const schedule=await json(`/admin/finance/schedule?month=${month}`);
+      assert.equal(schedule.items.find((item:any)=>item.id===monthly.id)?.clientName,after.clientBalances.find((item:any)=>item.clientId===ledgerClientId).clientName);
+      assert.equal((await request(`/admin/finance/recurring/${recurring.id}/generate`,"POST",{
+        dueDate:nextMonthlyDate(today,Number(today.slice(-2))),
       })).status,400);
     });
   } finally {

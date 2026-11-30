@@ -394,17 +394,19 @@ export async function saveRecurring(input: FinanceRecurringInput) {
     const id=input.id??randomUUID();
     const before=(await q.query("SELECT * FROM admin_finance_recurring WHERE id=$1 FOR UPDATE",[id])).rows[0];
     if(input.id && !before) invalid("Ricorrenza non trovata.");
+    let clientId=input.clientId??null;
     if(input.projectId) {
       const p=(await q.query("SELECT client_id FROM admin_finance_projects WHERE id=$1",[input.projectId])).rows[0];
       if(!p)invalid("Salva prima il lavoro.");
-      if(input.clientId&&p.client_id!==input.clientId)invalid("Il cliente non coincide con quello del lavoro.");
+      if(clientId&&p.client_id!==clientId)invalid("Il cliente non coincide con quello del lavoro.");
+      clientId=p.client_id;
     }
-    if(input.clientId && !(await q.query("SELECT id FROM admin_finance_clients WHERE id=$1",[input.clientId])).rowCount) invalid("Cliente non valido.");
-    if(input.direction==="income" && !input.projectId && !input.clientId) invalid("Collega il servizio al cliente.");
+    if(clientId && !(await q.query("SELECT id FROM admin_finance_clients WHERE id=$1",[clientId])).rowCount) invalid("Cliente non valido.");
+    if(input.direction==="income" && !clientId) invalid("Collega il canone al cliente. Il lavoro può restare vuoto.");
     await q.query(`INSERT INTO admin_finance_recurring(id,project_id,client_id,direction,category,description,amount_cents,start_date,next_date,end_date,interval_months,anchor_day,state)
       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) ON CONFLICT(id) DO UPDATE SET project_id=$2,client_id=$3,direction=$4,category=$5,
       description=$6,amount_cents=$7,start_date=$8,next_date=$9,end_date=$10,interval_months=$11,anchor_day=$12,state=$13`,
-    [id,input.projectId??null,input.clientId??null,input.direction,input.category,input.description,input.amountCents,input.startDate??null,input.nextDate??null,
+    [id,input.projectId??null,clientId,input.direction,input.category,input.description,input.amountCents,input.startDate??null,input.nextDate??null,
       input.endDate??null,input.intervalMonths,before?.anchor_day??(input.startDate?Number(input.startDate.slice(-2)):null),input.state]);
     await financeAudit(q,"recurring",id,before,input,"Aggiornamento canone / costo ricorrente"); return {id};
   });

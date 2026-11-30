@@ -66,12 +66,13 @@ async function movementById(id: string): Promise<FinanceLedgerMovement | undefin
 async function materializeMaturedRecurringObligations() {
   const today = todayRome();
   await financeTransaction(async q => {
-    const contracts = (await q.query(`SELECT id,project_id,client_id,direction,category,description,amount_cents,
-        start_date::text AS start_date,next_date::text AS next_date,end_date::text AS end_date,
-        interval_months,anchor_day
-      FROM admin_finance_recurring
-      WHERE state='active' AND start_date IS NOT NULL AND next_date IS NOT NULL
-      ORDER BY id FOR UPDATE`)).rows;
+    const contracts = (await q.query(`SELECT r.id,r.project_id,COALESCE(r.client_id,p.client_id) AS client_id,
+        r.direction,r.category,r.description,r.amount_cents,r.start_date::text AS start_date,
+        r.next_date::text AS next_date,r.end_date::text AS end_date,r.interval_months,r.anchor_day
+      FROM admin_finance_recurring r
+      LEFT JOIN admin_finance_projects p ON p.id=r.project_id
+      WHERE r.state='active' AND r.start_date IS NOT NULL AND r.next_date IS NOT NULL
+      ORDER BY r.id FOR UPDATE OF r`)).rows;
     for (const contract of contracts) {
       let next = contract.next_date as string;
       const start = contract.start_date as string;
@@ -110,7 +111,7 @@ async function projectRows() {
 
 async function obligationRows(): Promise<FinanceObligationRow[]> {
   const rows = (await pool.query(`SELECT o.id,o.direction,o.category,o.description,o.amount_cents AS "amountCents",
-      o.due_date::text AS "dueDate",o.client_id AS "clientId",
+      o.due_date::text AS "dueDate",COALESCE(o.client_id,p.client_id) AS "clientId",
       COALESCE(NULLIF(c.company_name,''),c.name) AS "clientName",
       o.project_id AS "projectId",p.name AS "projectName",o.supplier_id AS "supplierId",
       o.source_type AS "sourceType",o.source_id AS "sourceId",
@@ -119,7 +120,7 @@ async function obligationRows(): Promise<FinanceObligationRow[]> {
     LEFT JOIN admin_finance_movement_allocations a ON a.obligation_id=o.id
     LEFT JOIN admin_finance_projects p ON p.id=o.project_id
     LEFT JOIN admin_finance_clients c ON c.id=COALESCE(o.client_id,p.client_id)
-    GROUP BY o.id,c.company_name,c.name,p.name
+    GROUP BY o.id,c.company_name,c.name,p.name,p.client_id
     ORDER BY o.due_date NULLS LAST,o.created_at DESC`)).rows;
   const today = todayRome();
   return rows.map(row => {
@@ -559,6 +560,7 @@ export async function generateRecurringObligation(id: string, expected: Date|str
       start_date::text AS start_date,next_date::text AS next_date,end_date::text AS end_date,interval_months,anchor_day,state
       FROM admin_finance_recurring WHERE id=$1 FOR UPDATE`,[id])).rows[0];
     if(!contract||contract.state!=="active"||!contract.start_date||!contract.next_date||contract.next_date<contract.start_date)invalid("Solo canoni attivi con decorrenza e scadenza definite.");
+    if(contract.end_date&&expectedDate>contract.end_date)invalid("Il canone è terminato: non ci sono altre scadenze da generare.");
     const existing=(await q.query(`SELECT id FROM admin_finance_obligations WHERE source_type='recurring' AND source_id=$1 AND due_date=$2`,[id,expectedDate])).rows[0];
     if(existing)return existing.id as string;
     if(contract.next_date!==expectedDate)invalid("La prossima scadenza è cambiata. Ricarica i dati.");

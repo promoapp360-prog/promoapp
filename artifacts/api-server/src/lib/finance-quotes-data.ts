@@ -277,7 +277,9 @@ export async function financeSchedule(month:string):Promise<FinanceScheduleRespo
   const [futureRecurring,deliveries,manual]=await Promise.all([
     pool.query(`SELECT r.id,r.direction,r.description,r.amount_cents AS "amountCents",r.next_date::text AS "dueDate",
         COALESCE(NULLIF(c.company_name,''),c.name) AS "clientName"
-      FROM admin_finance_recurring r LEFT JOIN admin_finance_clients c ON c.id=r.client_id
+      FROM admin_finance_recurring r
+      LEFT JOIN admin_finance_projects p ON p.id=r.project_id
+      LEFT JOIN admin_finance_clients c ON c.id=COALESCE(r.client_id,p.client_id)
       WHERE r.state='active' AND r.next_date BETWEEN $1 AND $2
         AND (r.end_date IS NULL OR r.next_date<=r.end_date)
         AND NOT EXISTS(SELECT 1 FROM admin_finance_obligations o WHERE o.source_type='recurring' AND o.source_id=r.id AND o.due_date=r.next_date)

@@ -92,6 +92,8 @@ export default function AdminFinancePanel({
   const [ledgerData,setLedgerData]=useState<FinanceLedgerData>();
   const [workspaceError,setWorkspaceError]=useState("");
   const [projectMessage,setProjectMessage]=useState("");
+  const [recurringClientPreset,setRecurringClientPreset]=useState<string|null>(null);
+  const clearRecurringClientPreset=useCallback(()=>setRecurringClientPreset(null),[]);
   const loadWorkspace=useCallback(async()=>{
     try{setWorkspace(await adminApi<FinanceWorkspace>("/finance/workspace"));setWorkspaceError("");}
     catch(err){setWorkspaceError(err instanceof Error?err.message:"Storico non disponibile.");}
@@ -382,6 +384,9 @@ export default function AdminFinancePanel({
             <div className="space-y-3">
               {(data?.clients ?? []).map((client) => {
                 const clientProjects = (data?.projects ?? []).filter((project) => project.clientId === client.id);
+                const clientProjectIds=new Set(clientProjects.map(project=>project.id));
+                const clientRecurring=(workspace?.recurring??[]).filter(item=>
+                  item.clientId===client.id||(!item.clientId&&item.projectId&&clientProjectIds.has(item.projectId)));
                 const received = ledgerData?.clientBalances.find(item=>item.clientId===client.id)?.receivedCents;
                 return (
                   <details key={client.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white" data-testid={`ledger-client-${client.id}`}>
@@ -408,10 +413,21 @@ export default function AdminFinancePanel({
                            {client.sector&&<p>Settore: {client.sector}</p>}
                           {client.notes && <p className="mt-1 whitespace-pre-wrap">{client.notes}</p>}
                         </div>
-                        <button type="button" disabled={busy} onClick={() => setClientEditor(client)} className="text-xs font-semibold text-indigo-700 disabled:opacity-50" data-testid={`button-edit-finance-client-${client.id}`}>
-                          Modifica cliente
-                        </button>
+                        <div className="flex flex-wrap gap-3">
+                          <button type="button" disabled={busy} onClick={() => setClientEditor(client)} className="text-xs font-semibold text-indigo-700 disabled:opacity-50" data-testid={`button-edit-finance-client-${client.id}`}>
+                            Modifica cliente
+                          </button>
+                          <button type="button" disabled={busy} onClick={()=>{setRecurringClientPreset(client.id);setSection("receipts");}} className="text-xs font-semibold text-indigo-700 disabled:opacity-50" data-testid={`button-add-client-recurring-${client.id}`}>
+                            Aggiungi canone mensile
+                          </button>
+                        </div>
                       </div>
+                      <section className="rounded-xl border border-indigo-100 bg-indigo-50/40 p-3" aria-label={`Canoni di ${client.companyName||client.name}`}>
+                        <h5 className="text-sm font-semibold">Canoni collegati al cliente</h5>
+                        {clientRecurring.length?<ul className="mt-2 space-y-1 text-xs text-slate-600">{clientRecurring.map(item=><li key={item.id}>
+                          {item.description} · {money(item.amountCents)} ogni {item.intervalMonths===1?"mese":`${item.intervalMonths} mesi`} · {item.state==="active"?"attivo":item.state==="potential"?"potenziale":"sospeso"}{item.endDate?` · fino al ${displayDate(item.endDate)}`:""}
+                        </li>)}</ul>:<p className="mt-1 text-xs text-slate-500">Nessun canone registrato per questo cliente.</p>}
+                      </section>
                       {clientProjects.length ? (
                         <div className="space-y-3">{clientProjects.map(renderProject)}</div>
                       ) : (
@@ -433,7 +449,7 @@ export default function AdminFinancePanel({
         </section>
 
       </div>
-      {section==="receipts"&&<FinanceOperations data={data} workspace={workspace} onRefresh={async()=>{await onRefresh();await loadWorkspace();}}/>}
+      {section==="receipts"&&<FinanceOperations data={data} workspace={workspace} prefillClientId={recurringClientPreset} onPrefillHandled={clearRecurringClientPreset} onRefresh={async()=>{await onRefresh();await loadWorkspace();}}/>}
     </section>
   );
 }

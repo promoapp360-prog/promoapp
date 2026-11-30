@@ -231,12 +231,12 @@ export async function getFinanceIntegrity(): Promise<FinanceIntegrityResponse> {
       WHERE p.status='delivered' OR p.details->>'operationalState'='delivered'
       GROUP BY p.id,c.company_name,c.name`),
     pool.query(`SELECT o.id,o.direction,o.description,o.due_date::text AS date,
-        o.amount_cents AS "amountCents",o.client_id AS "clientId",o.project_id AS "projectId",
+        o.amount_cents AS "amountCents",COALESCE(o.client_id,p.client_id) AS "clientId",o.project_id AS "projectId",
         o.supplier_id AS "supplierId",COALESCE(NULLIF(c.company_name,''),c.name) AS "clientName",
         p.name AS "projectName",s.name AS "supplierName",COALESCE(a.allocated,0)::bigint AS allocated
       FROM admin_finance_obligations o
-      LEFT JOIN admin_finance_clients c ON c.id=o.client_id
       LEFT JOIN admin_finance_projects p ON p.id=o.project_id
+      LEFT JOIN admin_finance_clients c ON c.id=COALESCE(o.client_id,p.client_id)
       LEFT JOIN admin_finance_suppliers s ON s.id=o.supplier_id
       LEFT JOIN LATERAL (SELECT sum(amount_cents)::bigint AS allocated
         FROM admin_finance_movement_allocations WHERE obligation_id=o.id) a ON true
