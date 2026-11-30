@@ -22,7 +22,7 @@ export default function FinanceOperations({data,workspace,onRefresh,prefillClien
   useEffect(()=>{void loadLedger();},[data,workspace,month]);
   useEffect(()=>{
     if(!prefillClientId)return;
-    setEditor({...freshRecurring(),clientId:prefillClientId});
+    setEditor({...freshRecurring(),clientId:prefillClientId,state:"active"});
     onPrefillHandled?.();
   },[prefillClientId,onPrefillHandled]);
   const act=async (work:()=>Promise<unknown>)=>{
@@ -47,8 +47,8 @@ export default function FinanceOperations({data,workspace,onRefresh,prefillClien
         <FinanceField label="Lavoro collegato (facoltativo)"><select className={fieldClass} value={editor.projectId??""} onChange={e=>{const project=data?.projects.find(p=>p.id===e.target.value);set({projectId:e.target.value||null,...(project?.clientId?{clientId:project.clientId}:{})});}}><option value="">Nessuno: canone del cliente</option>{data?.projects.filter(p=>!editor.clientId||p.clientId===editor.clientId).map(p=><option key={p.id} value={p.id}>{p.clientName} · {p.name}</option>)}</select></FinanceField>
         <FinanceField label="Importo per periodo (€)"><input required type="number" step=".01" min=".01" className={fieldClass} value={editor.amountCents/100} onChange={e=>set({amountCents:Math.round(Number(e.target.value)*100)})}/></FinanceField>
         <FinanceField label="Frequenza"><select className={fieldClass} value={editor.intervalMonths} onChange={e=>set({intervalMonths:Number(e.target.value)})}><option value={1}>Mensile</option><option value={3}>Trimestrale</option><option value={6}>Semestrale</option><option value={12}>Annuale</option></select></FinanceField>
-        <FinanceField label="Decorrenza"><input type="date" className={fieldClass} value={editor.startDate??""} onChange={e=>set({startDate:e.target.value||null})}/></FinanceField>
-        <FinanceField label="Prossima scadenza"><input type="date" className={fieldClass} value={editor.nextDate??""} onChange={e=>set({nextDate:e.target.value||null})}/></FinanceField>
+        <FinanceField label="Decorrenza"><input required={editor.state==="active"} type="date" className={fieldClass} value={editor.startDate??""} onChange={e=>set({startDate:e.target.value||null})}/></FinanceField>
+        <FinanceField label="Prossima scadenza"><input required={editor.state==="active"} type="date" className={fieldClass} value={editor.nextDate??""} onChange={e=>set({nextDate:e.target.value||null})}/></FinanceField>
         <FinanceField label="Fine canone (facoltativa)"><input type="date" className={fieldClass} value={editor.endDate??""} onChange={e=>set({endDate:e.target.value||null})}/></FinanceField>
         <FinanceField label="Stato"><select className={fieldClass} value={editor.state} onChange={e=>set({state:e.target.value as FinanceRecurringInput["state"]})}><option value="potential">Potenziale, non accettato</option><option value="active">Attivo, accordo confermato</option><option value="suspended">Sospeso</option></select></FinanceField>
         <p className="text-xs text-slate-600 sm:col-span-2">{editor.state==="active"?"Il canone attivo entra nel saldo alle scadenze previste; inserisci decorrenza e prossima scadenza.":"Solo un canone attivo e confermato genera scadenze nel saldo."}</p>
