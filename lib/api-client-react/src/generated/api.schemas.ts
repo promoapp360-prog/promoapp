@@ -1992,6 +1992,17 @@ export const FinanceMovementInputDirection = {
   expense: "expense",
 } as const;
 
+export type FinanceMovementInputCategory =
+  (typeof FinanceMovementInputCategory)[keyof typeof FinanceMovementInputCategory];
+
+export const FinanceMovementInputCategory = {
+  deposit: "deposit",
+  balance: "balance",
+  installment: "installment",
+  monthly_fee: "monthly_fee",
+  other: "other",
+} as const;
+
 export interface FinanceMovementInput {
   movementDate: string;
   direction: FinanceMovementInputDirection;
@@ -2001,6 +2012,11 @@ export interface FinanceMovementInput {
    */
   amountCents: number;
   accountId: string;
+  /** @nullable */
+  clientId?: string | null;
+  /** @nullable */
+  projectId?: string | null;
+  category?: FinanceMovementInputCategory;
   /** @maxLength 100 */
   paymentMethod?: string;
   /** @maxLength 2000 */

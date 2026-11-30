@@ -1693,6 +1693,9 @@ components:
         direction: { type: string, enum: [income, expense] }
         amountCents: { type: integer, minimum: 1, maximum: 2147483647, multipleOf: 1 }
         accountId: { type: string, format: uuid }
+        clientId: { type: ["string", "null"], format: uuid }
+        projectId: { type: ["string", "null"], format: uuid }
+        category: { type: string, enum: [deposit, balance, installment, monthly_fee, other] }
         paymentMethod: { type: string, maxLength: 100 }
         note: { type: string, maxLength: 2000 }
         allocations: { type: array, maxItems: 100, items: { $ref: "#/components/schemas/FinanceMovementAllocationInput" } }

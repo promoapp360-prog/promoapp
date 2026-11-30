@@ -5,7 +5,7 @@ import type {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { adminApi } from "@/lib/admin-api";
-import { categoryLabels, fieldClass } from "./finance-ui";
+import { categoryLabels, confirmed, fieldClass } from "./finance-ui";
 
 const currency=new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"});
 const money=(cents:number)=>currency.format(cents/100);
@@ -64,6 +64,10 @@ export default function FinanceLedgerPanel({month,clients,projects,suppliers,onR
   const [movementAccount,setMovementAccount]=useState("");
   const [paymentMethod,setPaymentMethod]=useState("");
   const [movementNote,setMovementNote]=useState("");
+  const [movementClient,setMovementClient]=useState("");
+  const [movementProject,setMovementProject]=useState("");
+  const [movementCategory,setMovementCategory]=useState<"deposit"|"balance"|"installment"|"monthly_fee"|"other">("deposit");
+  const [manualIncomeAllocation,setManualIncomeAllocation]=useState(false);
   const [allocationDraftId,setAllocationDraftId]=useState("");
   const [allocationDraftAmount,setAllocationDraftAmount]=useState("");
   const [allocations,setAllocations]=useState<AllocationDraft[]>([]);
@@ -85,6 +89,7 @@ export default function FinanceLedgerPanel({month,clients,projects,suppliers,onR
   const movementAmountCents=euroToCents(movementAmount||"0");
   const eligibleObligations=openObligations.filter(item=>item.direction===movementDirection);
   const selectedProject=projects.find(project=>project.id===obligationProject);
+  const movementProjects=projects.filter(project=>project.clientId===movementClient&&confirmed(project));
 
   const refreshAll=async()=>{
     await load();
@@ -127,11 +132,18 @@ export default function FinanceLedgerPanel({month,clients,projects,suppliers,onR
     event.preventDefault();
     if(!Number.isSafeInteger(movementAmountCents)||movementAmountCents<1){setError("Inserisci un importo effettivamente incassato o pagato.");return;}
     if(movementAllocations>movementAmountCents){setError("Le ripartizioni superano l’importo del movimento.");return;}
+    if(movementDirection==="income"&&!manualIncomeAllocation&&!movementClient){setError("Seleziona il cliente a cui attribuire l’incasso.");return;}
+    if(movementDirection==="income"&&manualIncomeAllocation&&!allocations.length){setError("Aggiungi almeno una scadenza alla ripartizione manuale.");return;}
     if(await act(()=>adminApi("/finance/ledger/movements",{method:"POST",body:JSON.stringify({
       movementDate,direction:movementDirection,amountCents:movementAmountCents,accountId:movementAccount,
-      paymentMethod:paymentMethod.trim()||undefined,note:movementNote.trim()||undefined,allocations,
+      paymentMethod:paymentMethod.trim()||undefined,note:movementNote.trim()||undefined,
+      clientId:movementDirection==="income"&&!manualIncomeAllocation?movementClient:undefined,
+      projectId:movementDirection==="income"&&!manualIncomeAllocation?movementProject||undefined:undefined,
+      category:movementDirection==="income"&&!manualIncomeAllocation?movementCategory:undefined,
+      allocations:movementDirection==="expense"||manualIncomeAllocation?allocations:[],
     })}),movementDirection==="income"?"Incasso registrato nel conto selezionato.":"Pagamento registrato nel conto selezionato.")){
-      setMovementAmount("");setPaymentMethod("");setMovementNote("");setAllocations([]);setMovementEditor(false);
+      setMovementAmount("");setPaymentMethod("");setMovementNote("");setMovementClient("");setMovementProject("");
+      setMovementCategory("deposit");setManualIncomeAllocation(false);setAllocations([]);setMovementEditor(false);
     }
   };
   const addAllocation=()=>{
@@ -227,14 +239,21 @@ export default function FinanceLedgerPanel({month,clients,projects,suppliers,onR
       {movementEditor&&<form onSubmit={createMovement} className="space-y-4 rounded-2xl border bg-white p-4" data-testid="form-finance-movement">
         <div><h4 className="font-semibold">Registra un movimento già avvenuto</h4><p className="mt-1 text-xs text-slate-500">Il movimento aggiorna la cassa solo dopo il salvataggio. Non inserire pagamenti futuri come incassati.</p></div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <label className="space-y-1 text-sm">Tipo<select className={fieldClass} value={movementDirection} onChange={e=>{setMovementDirection(e.target.value as "income"|"expense");setAllocations([]);}}><option value="income">Incasso cliente</option><option value="expense">Pagamento / spesa</option></select></label>
+          <label className="space-y-1 text-sm">Tipo<select className={fieldClass} value={movementDirection} onChange={e=>{setMovementDirection(e.target.value as "income"|"expense");setAllocations([]);setMovementClient("");setMovementProject("");setManualIncomeAllocation(false);}}><option value="income">Incasso cliente</option><option value="expense">Pagamento / spesa</option></select></label>
+          {movementDirection==="income"&&!manualIncomeAllocation&&<>
+            <label className="space-y-1 text-sm">Cliente<select className={fieldClass} required value={movementClient} onChange={e=>{setMovementClient(e.target.value);setMovementProject("");}}><option value="">Seleziona cliente</option>{clients.map(client=><option key={client.id} value={client.id}>{client.companyName||client.name}</option>)}</select></label>
+            <label className="space-y-1 text-sm">Lavoro<select className={fieldClass} value={movementProject} onChange={e=>{const project=projects.find(item=>item.id===e.target.value);setMovementProject(e.target.value);if(project?.clientId)setMovementClient(project.clientId);}}><option value="">Nessun lavoro specifico</option>{movementProjects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
+            <label className="space-y-1 text-sm">Voce incassata<select className={fieldClass} value={movementCategory} onChange={e=>setMovementCategory(e.target.value as typeof movementCategory)}>{(["deposit","balance","installment","monthly_fee","other"] as const).map(category=><option key={category} value={category}>{categoryLabels[category]}</option>)}</select></label>
+            <p className="text-xs text-slate-600 sm:col-span-2 xl:col-span-3">Collega sempre l’incasso a un cliente. Se scegli anche il lavoro, l’importo riduce in automatico il suo residuo: ad esempio, 800 € su un lavoro da 1.000 € lasciano 200 € da incassare.</p>
+          </>}
           <label className="space-y-1 text-sm">Data effettiva<Input type="date" max={todayInRome()} required value={movementDate} onChange={e=>setMovementDate(e.target.value)}/></label>
           <label className="space-y-1 text-sm">Importo effettivo (€)<Input type="number" min=".01" step=".01" required value={movementAmount} onChange={e=>setMovementAmount(e.target.value)}/></label>
           <label className="space-y-1 text-sm">Conto<select className={fieldClass} required value={movementAccount} onChange={e=>setMovementAccount(e.target.value)}><option value="">Seleziona conto</option>{activeAccounts.map(account=><option key={account.id} value={account.id}>{account.name}</option>)}</select></label>
           <label className="space-y-1 text-sm">Metodo (facoltativo)<Input maxLength={100} value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)} placeholder="Bonifico, carta, PayPal…"/></label>
           <label className="space-y-1 text-sm">Nota (facoltativa)<Input maxLength={2000} value={movementNote} onChange={e=>setMovementNote(e.target.value)}/></label>
         </div>
-        <div className="rounded-xl bg-slate-50 p-3">
+        {movementDirection==="income"&&<label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={manualIncomeAllocation} onChange={e=>{setManualIncomeAllocation(e.target.checked);setMovementClient("");setMovementProject("");setAllocations([]);}}/>Ripartisci manualmente su più scadenze</label>}
+        {(movementDirection==="expense"||manualIncomeAllocation)&&<div className="rounded-xl bg-slate-50 p-3">
           <p className="text-sm font-semibold">Ripartizione su rate o scadenze (facoltativa)</p>
           <p className="mt-1 text-xs text-slate-500">Un movimento può coprire più scadenze; una scadenza può essere coperta da più movimenti. Lascia vuoto per registrare il movimento senza attribuirlo a una rata.</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_160px_auto]">
@@ -247,7 +266,7 @@ export default function FinanceLedgerPanel({month,clients,projects,suppliers,onR
             return <li key={item.obligationId} className="flex items-center justify-between gap-3 rounded-lg bg-white p-2 text-xs"><span>{obligation?.description??"Scadenza"} · {obligation?.clientName??"Cliente"} · {money(item.amountCents)}</span><button type="button" className="font-semibold text-rose-700" onClick={()=>setAllocations(current=>current.filter(row=>row.obligationId!==item.obligationId))}>Rimuovi</button></li>;
           })}</ul>}
           <p className="mt-2 text-xs">Allocato: {money(movementAllocations)} di {money(movementAmountCents)}</p>
-        </div>
+        </div>}
         <div className="flex gap-2"><Button disabled={busy||!activeAccounts.length}>Registra movimento</Button><Button type="button" variant="outline" onClick={()=>setMovementEditor(false)}>Annulla</Button></div>
       </form>}
 

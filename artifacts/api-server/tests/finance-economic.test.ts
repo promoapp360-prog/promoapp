@@ -495,6 +495,36 @@ test("controllo economico persistente e protetto, senza modifiche ai servizi pub
       const xlsx=await request("/admin/finance/export?format=xlsx");
       assert.equal(xlsx.status,200);assert.equal(Buffer.from(await xlsx.arrayBuffer()).subarray(0,2).toString(),"PK");
     });
+    await t.test("incasso collegato al cliente e al lavoro aggiorna il residuo",async()=>{
+      const projectName=`${prefix}_ledger_auto_acconto`;
+      const before=await json(`/admin/finance/ledger?month=${month}`);
+      const project=await json("/admin/finance/projects","POST",{
+        clientId:ledgerClientId,name:projectName,totalAmountCents:100000,paymentType:"single",
+      });
+      await json(`/admin/finance/projects/${project.id}`,"PATCH",{details:{
+        amountKnown:true,commercialState:"confirmed",agreementConfirmed:true,confirmedDate:today,creditReview:false,extraCents:0,
+      }});
+      const movement=await json("/admin/finance/ledger/movements","POST",{
+        movementDate:today,direction:"income",amountCents:80000,accountId:ledgerAccountId,
+        clientId:ledgerClientId,projectId:project.id,category:"deposit",note:`${prefix}_ledger acconto test`,allocations:[],
+      });
+      assert.equal(movement.note,`Acconto su ${projectName} — ${prefix}_ledger acconto test`);
+      assert.equal(movement.allocations.length,1);
+      assert.equal(movement.allocations[0].amountCents,80000);
+      const after=await json(`/admin/finance/ledger?month=${month}`);
+      const obligation=after.obligations.find((item:any)=>item.projectId===project.id);
+      assert.ok(obligation);
+      assert.equal(obligation.amountCents,100000);
+      assert.equal(obligation.allocatedCents,80000);
+      assert.equal(obligation.remainingCents,20000);
+      assert.equal(after.summary.soldCents-before.summary.soldCents,100000);
+      assert.equal(after.summary.receivedCents-before.summary.receivedCents,80000);
+      assert.equal(after.summary.receivableCents-before.summary.receivableCents,20000);
+      assert.equal((await request("/admin/finance/ledger/movements","POST",{
+        movementDate:today,direction:"income",amountCents:20001,accountId:ledgerAccountId,
+        clientId:ledgerClientId,projectId:project.id,category:"balance",allocations:[],
+      })).status,400);
+    });
   } finally {
     if(documentPath){
       try { await (await new ObjectStorageService().getObjectEntityFile(documentPath)).delete(); }

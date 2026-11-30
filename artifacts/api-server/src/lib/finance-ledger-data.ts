@@ -18,6 +18,13 @@ const dateOnly = (value: Date | string | null | undefined) => value == null
 const invalid = (message: string, status = 400): never => { throw Object.assign(new Error(message), { status }); };
 const total = (values: Array<{ amountCents: number }>) => values.reduce((sum, item) => sum + Number(item.amountCents), 0);
 const categoriesForDirection = (direction: string, category: string) => categoryMatchesDirection(direction, category);
+const incomeCategoryLabels: Record<string, string> = {
+  deposit: "Acconto",
+  balance: "Saldo",
+  installment: "Rata",
+  monthly_fee: "Canone",
+  other: "Incasso",
+};
 type FinanceObligationRow = Omit<FinanceLedgerObligation,"dueDate"> & { dueDate:string|null };
 
 async function addAudit(q: PoolClient, type: string, id: string, before: unknown, after: unknown, reason: string) {
@@ -365,6 +372,10 @@ export async function createFinanceObligation(input: FinanceObligationInput) {
 export async function createFinanceMovement(input: FinanceMovementInput) {
   const movementDate=dateOnly(input.movementDate)!;
   if(!validCalendarDate(movementDate)||movementDate>todayRome())invalid("Indica una data effettiva non futura.");
+  const hasClientLink=Boolean(input.clientId||input.projectId);
+  if(input.direction!=="income"&&hasClientLink)invalid("Collega clienti e lavori solo agli incassi.");
+  if(input.category&&!categoriesForDirection(input.direction,input.category))invalid("Categoria non compatibile con il tipo di movimento.");
+  if(hasClientLink&&input.allocations.length)invalid("Scegli il cliente o il lavoro oppure la ripartizione manuale, non entrambi.");
   const seen=new Set<string>();
   let allocatedTotal=0;
   for(const allocation of input.allocations){
@@ -374,16 +385,80 @@ export async function createFinanceMovement(input: FinanceMovementInput) {
   }
   if(allocatedTotal>input.amountCents)invalid("La ripartizione supera l’importo del movimento.");
   const id=randomUUID();
+  const autoAllocations:Array<{obligationId:string;amountCents:number}>=[];
   await financeTransaction(async q=>{
     await activeAccount(q,input.accountId);
+    let projectName:string|null=null;
+    let clientName:string|null=null;
+    if(input.projectId){
+      const project=(await q.query(`SELECT p.id,p.name,p.client_id,p.total_amount_cents,p.details
+        FROM admin_finance_projects p WHERE p.id=$1 FOR UPDATE`,[input.projectId])).rows[0];
+      if(!project)invalid("Lavoro non trovato.",404);
+      if(input.clientId&&input.clientId!==project.client_id)invalid("Il cliente selezionato non coincide con il lavoro.");
+      if(!confirmedProject({details:project.details} as Parameters<typeof confirmedProject>[0]))invalid("Conferma prima il lavoro e il suo importo concordato.");
+      projectName=String(project.name);
+      clientName=String((await q.query(`SELECT COALESCE(NULLIF(company_name,''),name) AS name
+        FROM admin_finance_clients WHERE id=$1`,[project.client_id])).rows[0]?.name??"Cliente");
+      const agreedCents=Number(project.total_amount_cents)+Number(project.details?.extraCents??0);
+      if(!Number.isSafeInteger(agreedCents)||agreedCents<1)invalid("Il lavoro non ha un importo concordato valido.");
+      const obligations=(await q.query(`SELECT id,amount_cents AS amount FROM admin_finance_obligations
+        WHERE project_id=$1 AND direction='income' AND source_type<>'recurring'
+        ORDER BY due_date NULLS LAST,created_at FOR UPDATE`,[project.id])).rows;
+      let alreadyReceivedCents=0;
+      let openCents=0;
+      for(const obligation of obligations){
+        const allocatedCents=Number((await q.query(`SELECT COALESCE(sum(amount_cents),0)::int AS amount
+          FROM admin_finance_movement_allocations WHERE obligation_id=$1`,[obligation.id])).rows[0].amount);
+        alreadyReceivedCents+=allocatedCents;
+        openCents+=Math.max(0,Number(obligation.amount)-allocatedCents);
+      }
+      if(alreadyReceivedCents+input.amountCents>agreedCents)invalid("L’incasso supererebbe l’importo concordato del lavoro.");
+      const missingCreditCents=agreedCents-alreadyReceivedCents-openCents;
+      if(missingCreditCents>0)await ensureProjectBalanceObligation(q,project,missingCreditCents);
+      const available=(await q.query(`SELECT o.id,o.amount_cents AS amount
+        FROM admin_finance_obligations o
+        WHERE o.project_id=$1 AND o.direction='income' AND o.source_type<>'recurring'
+        ORDER BY o.due_date NULLS LAST,o.created_at FOR UPDATE`,[project.id])).rows;
+      let remainingCents=input.amountCents;
+      for(const obligation of available){
+        if(remainingCents<=0)break;
+        const allocatedCents=Number((await q.query(`SELECT COALESCE(sum(amount_cents),0)::int AS amount
+          FROM admin_finance_movement_allocations WHERE obligation_id=$1`,[obligation.id])).rows[0].amount);
+        const obligationRemaining=Math.max(0,Number(obligation.amount)-allocatedCents);
+        if(!obligationRemaining)continue;
+        const amountCents=Math.min(remainingCents,obligationRemaining);
+        autoAllocations.push({obligationId:obligation.id,amountCents});
+        remainingCents-=amountCents;
+      }
+      if(remainingCents>0)invalid("Non è stato possibile collegare tutto l’incasso al lavoro.");
+    }else if(input.clientId){
+      const client=(await q.query(`SELECT id,COALESCE(NULLIF(company_name,''),name) AS name
+        FROM admin_finance_clients WHERE id=$1 FOR UPDATE`,[input.clientId])).rows[0];
+      if(!client)invalid("Cliente non trovato.",404);
+      clientName=String(client.name);
+      const category=input.category??"other";
+      const obligationId=randomUUID();
+      await q.query(`INSERT INTO admin_finance_obligations
+        (id,direction,category,description,amount_cents,due_date,client_id,source_type,source_id)
+        VALUES($1,'income',$2,$3,$4,NULL,$5,'manual',$1)`,
+      [obligationId,category,`Incasso cliente · ${clientName}`,input.amountCents,input.clientId]);
+      await addAudit(q,"finance_obligation",obligationId,null,{clientId:input.clientId,amountCents:input.amountCents,category},"Scadenza saldata creata per collegare l’incasso al cliente");
+      autoAllocations.push({obligationId,amountCents:input.amountCents});
+    }
+    const userNote=input.note?.trim()??"";
+    const linkedName=projectName??clientName;
+    const note=hasClientLink
+      ?`${incomeCategoryLabels[input.category??"other"]} su ${linkedName}${userNote?` — ${userNote}`:""}`
+      :userNote;
     await q.query(`INSERT INTO admin_finance_movements
       (id,movement_at,direction,amount_cents,account_id,payment_method,historical,note)
       VALUES($1,(($2::date + time '12:00') AT TIME ZONE 'Europe/Rome'),$3,$4,$5,$6,false,$7)`,
-    [id,movementDate,input.direction,input.amountCents,input.accountId,input.paymentMethod?.trim()||null,input.note?.trim()??""]);
+    [id,movementDate,input.direction,input.amountCents,input.accountId,input.paymentMethod?.trim()||null,note]);
+    for(const item of autoAllocations)await insertAllocation(q,id,item.obligationId,item.amountCents,input.direction);
     for(const item of [...input.allocations].sort((a,b)=>a.obligationId.localeCompare(b.obligationId))){
       await insertAllocation(q,id,item.obligationId,item.amountCents,input.direction);
     }
-    await addAudit(q,"finance_movement",id,null,{...input,historical:false},"Movimento effettivo registrato");
+    await addAudit(q,"finance_movement",id,null,{...input,note,historical:false},"Movimento effettivo registrato");
   });
   return movementById(id);
 }

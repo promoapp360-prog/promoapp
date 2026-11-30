@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { FinanceMovementAllocationInput } from "./financeMovementAllocationInput";
+import type { FinanceMovementInputCategory } from "./financeMovementInputCategory";
 import type { FinanceMovementInputDirection } from "./financeMovementInputDirection";
 
 export interface FinanceMovementInput {
@@ -17,6 +18,11 @@ export interface FinanceMovementInput {
    */
   amountCents: number;
   accountId: string;
+  /** @nullable */
+  clientId?: string | null;
+  /** @nullable */
+  projectId?: string | null;
+  category?: FinanceMovementInputCategory;
   /** @maxLength 100 */
   paymentMethod?: string;
   /** @maxLength 2000 */

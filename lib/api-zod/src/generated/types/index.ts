@@ -113,6 +113,7 @@ export * from "./financeManualReminderInput";
 export * from "./financeManualReminderUpdate";
 export * from "./financeMovementAllocationInput";
 export * from "./financeMovementInput";
+export * from "./financeMovementInputCategory";
 export * from "./financeMovementInputDirection";
 export * from "./financeObligationInput";
 export * from "./financeObligationInputDirection";

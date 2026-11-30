@@ -2858,6 +2858,11 @@ export const CreateFinanceMovementBody = zod.object({
     .max(createFinanceMovementBodyAmountCentsMax)
     .multipleOf(createFinanceMovementBodyAmountCentsMultipleOf),
   accountId: zod.string().uuid(),
+  clientId: zod.string().uuid().nullish(),
+  projectId: zod.string().uuid().nullish(),
+  category: zod
+    .enum(["deposit", "balance", "installment", "monthly_fee", "other"])
+    .optional(),
   paymentMethod: zod
     .string()
     .max(createFinanceMovementBodyPaymentMethodMax)
