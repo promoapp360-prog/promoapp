@@ -19,15 +19,75 @@ import type {
 import type {
   AdminContact,
   AdminCredentialInput,
+  AdminFinanceClient,
+  AdminFinanceData,
+  AdminFinanceEntry,
+  AdminFinanceProject,
+  AdminFinanceSupplier,
   AdminOverview,
   AdminReview,
   AdminSession,
+  AdminSiteControlRequest,
   ContactRequest,
   ContactResponse,
   ContactStateInput,
+  ExportFinanceParams,
+  FinanceAccount,
+  FinanceAccountInput,
+  FinanceClientInput,
+  FinanceClientUpdate,
+  FinanceDevelopmentTransferInput,
+  FinanceDevelopmentTransferResult,
+  FinanceDocumentInput,
+  FinanceDocumentUpload,
+  FinanceEntryInput,
+  FinanceEntryUpdate,
+  FinanceFiscalDocument,
+  FinanceFiscalDocumentInput,
+  FinanceFiscalDocumentVoidInput,
+  FinanceFiscalDocumentsResponse,
+  FinanceImportPreview,
+  FinanceIntegrityResponse,
+  FinanceLedgerData,
+  FinanceLedgerMovement,
+  FinanceLedgerObligation,
+  FinanceManualReminder,
+  FinanceManualReminderInput,
+  FinanceManualReminderUpdate,
+  FinanceMovementInput,
+  FinanceObligationInput,
+  FinanceProjectInput,
+  FinanceProjectUpdate,
+  FinanceQuote,
+  FinanceQuoteConversionInput,
+  FinanceQuoteConversionResponse,
+  FinanceQuoteInput,
+  FinanceQuoteStatusInput,
+  FinanceQuoteUpdate,
+  FinanceQuotesResponse,
+  FinanceReconciliationInput,
+  FinanceRecurringGenerationInput,
+  FinanceRecurringInput,
+  FinanceReminder,
+  FinanceReportsResponse,
+  FinanceScheduleResponse,
+  FinanceSettings,
+  FinanceSettingsInput,
+  FinanceSupplierInput,
+  FinanceSupplierUpdate,
+  FinanceTransactionPreviewInput,
+  FinanceWorkspace,
+  GetAdminFinanceParams,
   GetAdminOverviewParams,
+  GetFinanceLedgerParams,
+  GetFinanceReportsParams,
+  GetFinanceScheduleParams,
   HealthStatus,
+  ListAdminSiteControlRequestsParams,
   ReviewPublicationInput,
+  SiteControlRequestInput,
+  SiteControlRequestReceipt,
+  SiteControlRequestStatusInput,
   SiteVisitInput,
   TrackingConfig,
 } from "./api.schemas";
@@ -736,6 +796,3772 @@ export const useDeleteAdminReview = <
   return useMutation(getDeleteAdminReviewMutationOptions(options));
 };
 
+/**
+ * @summary Elenca le richieste di controllo sito
+ */
+export const getListAdminSiteControlRequestsUrl = (
+  params?: ListAdminSiteControlRequestsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/admin/controlli?${stringifiedParams}`
+    : `/api/admin/controlli`;
+};
+
+export const listAdminSiteControlRequests = async (
+  params?: ListAdminSiteControlRequestsParams,
+  options?: RequestInit,
+): Promise<AdminSiteControlRequest[]> => {
+  return customFetch<AdminSiteControlRequest[]>(
+    getListAdminSiteControlRequestsUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListAdminSiteControlRequestsQueryKey = (
+  params?: ListAdminSiteControlRequestsParams,
+) => {
+  return [`/api/admin/controlli`, ...(params ? [params] : [])] as const;
+};
+
+export const getListAdminSiteControlRequestsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listAdminSiteControlRequests>>,
+  TError = ErrorType<void>,
+>(
+  params?: ListAdminSiteControlRequestsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listAdminSiteControlRequests>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListAdminSiteControlRequestsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listAdminSiteControlRequests>>
+  > = ({ signal }) =>
+    listAdminSiteControlRequests(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listAdminSiteControlRequests>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListAdminSiteControlRequestsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listAdminSiteControlRequests>>
+>;
+export type ListAdminSiteControlRequestsQueryError = ErrorType<void>;
+
+/**
+ * @summary Elenca le richieste di controllo sito
+ */
+
+export function useListAdminSiteControlRequests<
+  TData = Awaited<ReturnType<typeof listAdminSiteControlRequests>>,
+  TError = ErrorType<void>,
+>(
+  params?: ListAdminSiteControlRequestsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listAdminSiteControlRequests>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListAdminSiteControlRequestsQueryOptions(
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getUpdateAdminSiteControlRequestUrl = (id: string) => {
+  return `/api/admin/controlli/${id}`;
+};
+
+export const updateAdminSiteControlRequest = async (
+  id: string,
+  siteControlRequestStatusInput: SiteControlRequestStatusInput,
+  options?: RequestInit,
+): Promise<AdminSiteControlRequest> => {
+  return customFetch<AdminSiteControlRequest>(
+    getUpdateAdminSiteControlRequestUrl(id),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(siteControlRequestStatusInput),
+    },
+  );
+};
+
+export const getUpdateAdminSiteControlRequestMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdminSiteControlRequest>>,
+    TError,
+    { id: string; data: BodyType<SiteControlRequestStatusInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateAdminSiteControlRequest>>,
+  TError,
+  { id: string; data: BodyType<SiteControlRequestStatusInput> },
+  TContext
+> => {
+  const mutationKey = ["updateAdminSiteControlRequest"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateAdminSiteControlRequest>>,
+    { id: string; data: BodyType<SiteControlRequestStatusInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateAdminSiteControlRequest(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateAdminSiteControlRequestMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateAdminSiteControlRequest>>
+>;
+export type UpdateAdminSiteControlRequestMutationBody =
+  BodyType<SiteControlRequestStatusInput>;
+export type UpdateAdminSiteControlRequestMutationError = ErrorType<void>;
+
+export const useUpdateAdminSiteControlRequest = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdminSiteControlRequest>>,
+    TError,
+    { id: string; data: BodyType<SiteControlRequestStatusInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateAdminSiteControlRequest>>,
+  TError,
+  { id: string; data: BodyType<SiteControlRequestStatusInput> },
+  TContext
+> => {
+  return useMutation(getUpdateAdminSiteControlRequestMutationOptions(options));
+};
+
+export const getGetFinanceWorkspaceUrl = () => {
+  return `/api/admin/finance/workspace`;
+};
+
+export const getFinanceWorkspace = async (
+  options?: RequestInit,
+): Promise<FinanceWorkspace> => {
+  return customFetch<FinanceWorkspace>(getGetFinanceWorkspaceUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFinanceWorkspaceQueryKey = () => {
+  return [`/api/admin/finance/workspace`] as const;
+};
+
+export const getGetFinanceWorkspaceQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFinanceWorkspace>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFinanceWorkspace>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetFinanceWorkspaceQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getFinanceWorkspace>>
+  > = ({ signal }) => getFinanceWorkspace({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFinanceWorkspace>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFinanceWorkspaceQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFinanceWorkspace>>
+>;
+export type GetFinanceWorkspaceQueryError = ErrorType<unknown>;
+
+export function useGetFinanceWorkspace<
+  TData = Awaited<ReturnType<typeof getFinanceWorkspace>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFinanceWorkspace>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFinanceWorkspaceQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getSaveFinanceRecurringUrl = () => {
+  return `/api/admin/finance/recurring`;
+};
+
+export const saveFinanceRecurring = async (
+  financeRecurringInput: FinanceRecurringInput,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getSaveFinanceRecurringUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeRecurringInput),
+  });
+};
+
+export const getSaveFinanceRecurringMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveFinanceRecurring>>,
+    TError,
+    { data: BodyType<FinanceRecurringInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof saveFinanceRecurring>>,
+  TError,
+  { data: BodyType<FinanceRecurringInput> },
+  TContext
+> => {
+  const mutationKey = ["saveFinanceRecurring"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof saveFinanceRecurring>>,
+    { data: BodyType<FinanceRecurringInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return saveFinanceRecurring(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SaveFinanceRecurringMutationResult = NonNullable<
+  Awaited<ReturnType<typeof saveFinanceRecurring>>
+>;
+export type SaveFinanceRecurringMutationBody = BodyType<FinanceRecurringInput>;
+export type SaveFinanceRecurringMutationError = ErrorType<unknown>;
+
+export const useSaveFinanceRecurring = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveFinanceRecurring>>,
+    TError,
+    { data: BodyType<FinanceRecurringInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof saveFinanceRecurring>>,
+  TError,
+  { data: BodyType<FinanceRecurringInput> },
+  TContext
+> => {
+  return useMutation(getSaveFinanceRecurringMutationOptions(options));
+};
+
+export const getGenerateFinanceRecurringUrl = (id: string) => {
+  return `/api/admin/finance/recurring/${id}/generate`;
+};
+
+export const generateFinanceRecurring = async (
+  id: string,
+  financeRecurringGenerationInput: FinanceRecurringGenerationInput,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getGenerateFinanceRecurringUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeRecurringGenerationInput),
+  });
+};
+
+export const getGenerateFinanceRecurringMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateFinanceRecurring>>,
+    TError,
+    { id: string; data: BodyType<FinanceRecurringGenerationInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof generateFinanceRecurring>>,
+  TError,
+  { id: string; data: BodyType<FinanceRecurringGenerationInput> },
+  TContext
+> => {
+  const mutationKey = ["generateFinanceRecurring"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof generateFinanceRecurring>>,
+    { id: string; data: BodyType<FinanceRecurringGenerationInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return generateFinanceRecurring(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GenerateFinanceRecurringMutationResult = NonNullable<
+  Awaited<ReturnType<typeof generateFinanceRecurring>>
+>;
+export type GenerateFinanceRecurringMutationBody =
+  BodyType<FinanceRecurringGenerationInput>;
+export type GenerateFinanceRecurringMutationError = ErrorType<unknown>;
+
+export const useGenerateFinanceRecurring = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateFinanceRecurring>>,
+    TError,
+    { id: string; data: BodyType<FinanceRecurringGenerationInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof generateFinanceRecurring>>,
+  TError,
+  { id: string; data: BodyType<FinanceRecurringGenerationInput> },
+  TContext
+> => {
+  return useMutation(getGenerateFinanceRecurringMutationOptions(options));
+};
+
+export const getListFinanceQuotesUrl = () => {
+  return `/api/admin/finance/quotes`;
+};
+
+export const listFinanceQuotes = async (
+  options?: RequestInit,
+): Promise<FinanceQuotesResponse> => {
+  return customFetch<FinanceQuotesResponse>(getListFinanceQuotesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListFinanceQuotesQueryKey = () => {
+  return [`/api/admin/finance/quotes`] as const;
+};
+
+export const getListFinanceQuotesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listFinanceQuotes>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listFinanceQuotes>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListFinanceQuotesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listFinanceQuotes>>
+  > = ({ signal }) => listFinanceQuotes({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listFinanceQuotes>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListFinanceQuotesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listFinanceQuotes>>
+>;
+export type ListFinanceQuotesQueryError = ErrorType<unknown>;
+
+export function useListFinanceQuotes<
+  TData = Awaited<ReturnType<typeof listFinanceQuotes>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listFinanceQuotes>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListFinanceQuotesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateFinanceQuoteUrl = () => {
+  return `/api/admin/finance/quotes`;
+};
+
+export const createFinanceQuote = async (
+  financeQuoteInput: FinanceQuoteInput,
+  options?: RequestInit,
+): Promise<FinanceQuote> => {
+  return customFetch<FinanceQuote>(getCreateFinanceQuoteUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeQuoteInput),
+  });
+};
+
+export const getCreateFinanceQuoteMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFinanceQuote>>,
+    TError,
+    { data: BodyType<FinanceQuoteInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createFinanceQuote>>,
+  TError,
+  { data: BodyType<FinanceQuoteInput> },
+  TContext
+> => {
+  const mutationKey = ["createFinanceQuote"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createFinanceQuote>>,
+    { data: BodyType<FinanceQuoteInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createFinanceQuote(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateFinanceQuoteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createFinanceQuote>>
+>;
+export type CreateFinanceQuoteMutationBody = BodyType<FinanceQuoteInput>;
+export type CreateFinanceQuoteMutationError = ErrorType<void>;
+
+export const useCreateFinanceQuote = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFinanceQuote>>,
+    TError,
+    { data: BodyType<FinanceQuoteInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createFinanceQuote>>,
+  TError,
+  { data: BodyType<FinanceQuoteInput> },
+  TContext
+> => {
+  return useMutation(getCreateFinanceQuoteMutationOptions(options));
+};
+
+export const getUpdateFinanceQuoteUrl = (id: string) => {
+  return `/api/admin/finance/quotes/${id}`;
+};
+
+export const updateFinanceQuote = async (
+  id: string,
+  financeQuoteUpdate: FinanceQuoteUpdate,
+  options?: RequestInit,
+): Promise<FinanceQuote> => {
+  return customFetch<FinanceQuote>(getUpdateFinanceQuoteUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeQuoteUpdate),
+  });
+};
+
+export const getUpdateFinanceQuoteMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateFinanceQuote>>,
+    TError,
+    { id: string; data: BodyType<FinanceQuoteUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateFinanceQuote>>,
+  TError,
+  { id: string; data: BodyType<FinanceQuoteUpdate> },
+  TContext
+> => {
+  const mutationKey = ["updateFinanceQuote"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateFinanceQuote>>,
+    { id: string; data: BodyType<FinanceQuoteUpdate> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateFinanceQuote(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateFinanceQuoteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateFinanceQuote>>
+>;
+export type UpdateFinanceQuoteMutationBody = BodyType<FinanceQuoteUpdate>;
+export type UpdateFinanceQuoteMutationError = ErrorType<void>;
+
+export const useUpdateFinanceQuote = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateFinanceQuote>>,
+    TError,
+    { id: string; data: BodyType<FinanceQuoteUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateFinanceQuote>>,
+  TError,
+  { id: string; data: BodyType<FinanceQuoteUpdate> },
+  TContext
+> => {
+  return useMutation(getUpdateFinanceQuoteMutationOptions(options));
+};
+
+export const getUpdateFinanceQuoteStatusUrl = (id: string) => {
+  return `/api/admin/finance/quotes/${id}/status`;
+};
+
+export const updateFinanceQuoteStatus = async (
+  id: string,
+  financeQuoteStatusInput: FinanceQuoteStatusInput,
+  options?: RequestInit,
+): Promise<FinanceQuote> => {
+  return customFetch<FinanceQuote>(getUpdateFinanceQuoteStatusUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeQuoteStatusInput),
+  });
+};
+
+export const getUpdateFinanceQuoteStatusMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateFinanceQuoteStatus>>,
+    TError,
+    { id: string; data: BodyType<FinanceQuoteStatusInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateFinanceQuoteStatus>>,
+  TError,
+  { id: string; data: BodyType<FinanceQuoteStatusInput> },
+  TContext
+> => {
+  const mutationKey = ["updateFinanceQuoteStatus"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateFinanceQuoteStatus>>,
+    { id: string; data: BodyType<FinanceQuoteStatusInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateFinanceQuoteStatus(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateFinanceQuoteStatusMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateFinanceQuoteStatus>>
+>;
+export type UpdateFinanceQuoteStatusMutationBody =
+  BodyType<FinanceQuoteStatusInput>;
+export type UpdateFinanceQuoteStatusMutationError = ErrorType<void>;
+
+export const useUpdateFinanceQuoteStatus = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateFinanceQuoteStatus>>,
+    TError,
+    { id: string; data: BodyType<FinanceQuoteStatusInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateFinanceQuoteStatus>>,
+  TError,
+  { id: string; data: BodyType<FinanceQuoteStatusInput> },
+  TContext
+> => {
+  return useMutation(getUpdateFinanceQuoteStatusMutationOptions(options));
+};
+
+export const getConvertFinanceQuoteToProjectUrl = (id: string) => {
+  return `/api/admin/finance/quotes/${id}/convert`;
+};
+
+export const convertFinanceQuoteToProject = async (
+  id: string,
+  financeQuoteConversionInput: FinanceQuoteConversionInput,
+  options?: RequestInit,
+): Promise<FinanceQuoteConversionResponse> => {
+  return customFetch<FinanceQuoteConversionResponse>(
+    getConvertFinanceQuoteToProjectUrl(id),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(financeQuoteConversionInput),
+    },
+  );
+};
+
+export const getConvertFinanceQuoteToProjectMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof convertFinanceQuoteToProject>>,
+    TError,
+    { id: string; data: BodyType<FinanceQuoteConversionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof convertFinanceQuoteToProject>>,
+  TError,
+  { id: string; data: BodyType<FinanceQuoteConversionInput> },
+  TContext
+> => {
+  const mutationKey = ["convertFinanceQuoteToProject"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof convertFinanceQuoteToProject>>,
+    { id: string; data: BodyType<FinanceQuoteConversionInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return convertFinanceQuoteToProject(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ConvertFinanceQuoteToProjectMutationResult = NonNullable<
+  Awaited<ReturnType<typeof convertFinanceQuoteToProject>>
+>;
+export type ConvertFinanceQuoteToProjectMutationBody =
+  BodyType<FinanceQuoteConversionInput>;
+export type ConvertFinanceQuoteToProjectMutationError = ErrorType<void>;
+
+export const useConvertFinanceQuoteToProject = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof convertFinanceQuoteToProject>>,
+    TError,
+    { id: string; data: BodyType<FinanceQuoteConversionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof convertFinanceQuoteToProject>>,
+  TError,
+  { id: string; data: BodyType<FinanceQuoteConversionInput> },
+  TContext
+> => {
+  return useMutation(getConvertFinanceQuoteToProjectMutationOptions(options));
+};
+
+export const getGetFinanceScheduleUrl = (params: GetFinanceScheduleParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/admin/finance/schedule?${stringifiedParams}`
+    : `/api/admin/finance/schedule`;
+};
+
+export const getFinanceSchedule = async (
+  params: GetFinanceScheduleParams,
+  options?: RequestInit,
+): Promise<FinanceScheduleResponse> => {
+  return customFetch<FinanceScheduleResponse>(
+    getGetFinanceScheduleUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetFinanceScheduleQueryKey = (
+  params?: GetFinanceScheduleParams,
+) => {
+  return [`/api/admin/finance/schedule`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetFinanceScheduleQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFinanceSchedule>>,
+  TError = ErrorType<void>,
+>(
+  params: GetFinanceScheduleParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFinanceSchedule>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetFinanceScheduleQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getFinanceSchedule>>
+  > = ({ signal }) => getFinanceSchedule(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFinanceSchedule>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFinanceScheduleQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFinanceSchedule>>
+>;
+export type GetFinanceScheduleQueryError = ErrorType<void>;
+
+export function useGetFinanceSchedule<
+  TData = Awaited<ReturnType<typeof getFinanceSchedule>>,
+  TError = ErrorType<void>,
+>(
+  params: GetFinanceScheduleParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFinanceSchedule>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFinanceScheduleQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateFinanceManualReminderUrl = () => {
+  return `/api/admin/finance/manual-reminders`;
+};
+
+export const createFinanceManualReminder = async (
+  financeManualReminderInput: FinanceManualReminderInput,
+  options?: RequestInit,
+): Promise<FinanceManualReminder> => {
+  return customFetch<FinanceManualReminder>(
+    getCreateFinanceManualReminderUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(financeManualReminderInput),
+    },
+  );
+};
+
+export const getCreateFinanceManualReminderMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFinanceManualReminder>>,
+    TError,
+    { data: BodyType<FinanceManualReminderInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createFinanceManualReminder>>,
+  TError,
+  { data: BodyType<FinanceManualReminderInput> },
+  TContext
+> => {
+  const mutationKey = ["createFinanceManualReminder"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createFinanceManualReminder>>,
+    { data: BodyType<FinanceManualReminderInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createFinanceManualReminder(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateFinanceManualReminderMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createFinanceManualReminder>>
+>;
+export type CreateFinanceManualReminderMutationBody =
+  BodyType<FinanceManualReminderInput>;
+export type CreateFinanceManualReminderMutationError = ErrorType<void>;
+
+export const useCreateFinanceManualReminder = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFinanceManualReminder>>,
+    TError,
+    { data: BodyType<FinanceManualReminderInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createFinanceManualReminder>>,
+  TError,
+  { data: BodyType<FinanceManualReminderInput> },
+  TContext
+> => {
+  return useMutation(getCreateFinanceManualReminderMutationOptions(options));
+};
+
+export const getUpdateFinanceManualReminderUrl = (id: string) => {
+  return `/api/admin/finance/manual-reminders/${id}`;
+};
+
+export const updateFinanceManualReminder = async (
+  id: string,
+  financeManualReminderUpdate: FinanceManualReminderUpdate,
+  options?: RequestInit,
+): Promise<FinanceManualReminder> => {
+  return customFetch<FinanceManualReminder>(
+    getUpdateFinanceManualReminderUrl(id),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(financeManualReminderUpdate),
+    },
+  );
+};
+
+export const getUpdateFinanceManualReminderMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateFinanceManualReminder>>,
+    TError,
+    { id: string; data: BodyType<FinanceManualReminderUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateFinanceManualReminder>>,
+  TError,
+  { id: string; data: BodyType<FinanceManualReminderUpdate> },
+  TContext
+> => {
+  const mutationKey = ["updateFinanceManualReminder"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateFinanceManualReminder>>,
+    { id: string; data: BodyType<FinanceManualReminderUpdate> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateFinanceManualReminder(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateFinanceManualReminderMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateFinanceManualReminder>>
+>;
+export type UpdateFinanceManualReminderMutationBody =
+  BodyType<FinanceManualReminderUpdate>;
+export type UpdateFinanceManualReminderMutationError = ErrorType<void>;
+
+export const useUpdateFinanceManualReminder = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateFinanceManualReminder>>,
+    TError,
+    { id: string; data: BodyType<FinanceManualReminderUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateFinanceManualReminder>>,
+  TError,
+  { id: string; data: BodyType<FinanceManualReminderUpdate> },
+  TContext
+> => {
+  return useMutation(getUpdateFinanceManualReminderMutationOptions(options));
+};
+
+export const getGetFinanceReminderUrl = (id: string) => {
+  return `/api/admin/finance/reminders/${id}`;
+};
+
+export const getFinanceReminder = async (
+  id: string,
+  options?: RequestInit,
+): Promise<FinanceReminder> => {
+  return customFetch<FinanceReminder>(getGetFinanceReminderUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFinanceReminderQueryKey = (id: string) => {
+  return [`/api/admin/finance/reminders/${id}`] as const;
+};
+
+export const getGetFinanceReminderQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFinanceReminder>>,
+  TError = ErrorType<void>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFinanceReminder>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetFinanceReminderQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getFinanceReminder>>
+  > = ({ signal }) => getFinanceReminder(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFinanceReminder>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFinanceReminderQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFinanceReminder>>
+>;
+export type GetFinanceReminderQueryError = ErrorType<void>;
+
+export function useGetFinanceReminder<
+  TData = Awaited<ReturnType<typeof getFinanceReminder>>,
+  TError = ErrorType<void>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFinanceReminder>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFinanceReminderQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getPreviewFinanceTransactionsUrl = () => {
+  return `/api/admin/finance/import-transactions/preview`;
+};
+
+export const previewFinanceTransactions = async (
+  financeTransactionPreviewInput: FinanceTransactionPreviewInput,
+  options?: RequestInit,
+): Promise<FinanceImportPreview> => {
+  return customFetch<FinanceImportPreview>(getPreviewFinanceTransactionsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeTransactionPreviewInput),
+  });
+};
+
+export const getPreviewFinanceTransactionsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof previewFinanceTransactions>>,
+    TError,
+    { data: BodyType<FinanceTransactionPreviewInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof previewFinanceTransactions>>,
+  TError,
+  { data: BodyType<FinanceTransactionPreviewInput> },
+  TContext
+> => {
+  const mutationKey = ["previewFinanceTransactions"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof previewFinanceTransactions>>,
+    { data: BodyType<FinanceTransactionPreviewInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return previewFinanceTransactions(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PreviewFinanceTransactionsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof previewFinanceTransactions>>
+>;
+export type PreviewFinanceTransactionsMutationBody =
+  BodyType<FinanceTransactionPreviewInput>;
+export type PreviewFinanceTransactionsMutationError = ErrorType<unknown>;
+
+export const usePreviewFinanceTransactions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof previewFinanceTransactions>>,
+    TError,
+    { data: BodyType<FinanceTransactionPreviewInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof previewFinanceTransactions>>,
+  TError,
+  { data: BodyType<FinanceTransactionPreviewInput> },
+  TContext
+> => {
+  return useMutation(getPreviewFinanceTransactionsMutationOptions(options));
+};
+
+/**
+ * @summary Trasferisce dati contabili solo in un archivio ancora vuoto
+ */
+export const getTransferDevelopmentFinanceUrl = () => {
+  return `/api/admin/finance/development-transfer`;
+};
+
+export const transferDevelopmentFinance = async (
+  financeDevelopmentTransferInput: FinanceDevelopmentTransferInput,
+  options?: RequestInit,
+): Promise<FinanceDevelopmentTransferResult> => {
+  return customFetch<FinanceDevelopmentTransferResult>(
+    getTransferDevelopmentFinanceUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(financeDevelopmentTransferInput),
+    },
+  );
+};
+
+export const getTransferDevelopmentFinanceMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof transferDevelopmentFinance>>,
+    TError,
+    { data: BodyType<FinanceDevelopmentTransferInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof transferDevelopmentFinance>>,
+  TError,
+  { data: BodyType<FinanceDevelopmentTransferInput> },
+  TContext
+> => {
+  const mutationKey = ["transferDevelopmentFinance"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof transferDevelopmentFinance>>,
+    { data: BodyType<FinanceDevelopmentTransferInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return transferDevelopmentFinance(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type TransferDevelopmentFinanceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof transferDevelopmentFinance>>
+>;
+export type TransferDevelopmentFinanceMutationBody =
+  BodyType<FinanceDevelopmentTransferInput>;
+export type TransferDevelopmentFinanceMutationError = ErrorType<void>;
+
+/**
+ * @summary Trasferisce dati contabili solo in un archivio ancora vuoto
+ */
+export const useTransferDevelopmentFinance = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof transferDevelopmentFinance>>,
+    TError,
+    { data: BodyType<FinanceDevelopmentTransferInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof transferDevelopmentFinance>>,
+  TError,
+  { data: BodyType<FinanceDevelopmentTransferInput> },
+  TContext
+> => {
+  return useMutation(getTransferDevelopmentFinanceMutationOptions(options));
+};
+
+export const getGetFinanceImportPreviewUrl = () => {
+  return `/api/admin/finance/import-preview`;
+};
+
+export const getFinanceImportPreview = async (
+  options?: RequestInit,
+): Promise<FinanceImportPreview> => {
+  return customFetch<FinanceImportPreview>(getGetFinanceImportPreviewUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFinanceImportPreviewQueryKey = () => {
+  return [`/api/admin/finance/import-preview`] as const;
+};
+
+export const getGetFinanceImportPreviewQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFinanceImportPreview>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFinanceImportPreview>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetFinanceImportPreviewQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getFinanceImportPreview>>
+  > = ({ signal }) => getFinanceImportPreview({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFinanceImportPreview>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFinanceImportPreviewQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFinanceImportPreview>>
+>;
+export type GetFinanceImportPreviewQueryError = ErrorType<unknown>;
+
+export function useGetFinanceImportPreview<
+  TData = Awaited<ReturnType<typeof getFinanceImportPreview>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFinanceImportPreview>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFinanceImportPreviewQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getConfirmFinanceImportUrl = () => {
+  return `/api/admin/finance/import-preview`;
+};
+
+export const confirmFinanceImport = async (
+  options?: RequestInit,
+): Promise<unknown> => {
+  return customFetch<unknown>(getConfirmFinanceImportUrl(), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getConfirmFinanceImportMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof confirmFinanceImport>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof confirmFinanceImport>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["confirmFinanceImport"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof confirmFinanceImport>>,
+    void
+  > = () => {
+    return confirmFinanceImport(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ConfirmFinanceImportMutationResult = NonNullable<
+  Awaited<ReturnType<typeof confirmFinanceImport>>
+>;
+
+export type ConfirmFinanceImportMutationError = ErrorType<void>;
+
+export const useConfirmFinanceImport = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof confirmFinanceImport>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof confirmFinanceImport>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getConfirmFinanceImportMutationOptions(options));
+};
+
+export const getExportFinanceUrl = (params?: ExportFinanceParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/admin/finance/export?${stringifiedParams}`
+    : `/api/admin/finance/export`;
+};
+
+export const exportFinance = async (
+  params?: ExportFinanceParams,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getExportFinanceUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getExportFinanceQueryKey = (params?: ExportFinanceParams) => {
+  return [`/api/admin/finance/export`, ...(params ? [params] : [])] as const;
+};
+
+export const getExportFinanceQueryOptions = <
+  TData = Awaited<ReturnType<typeof exportFinance>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ExportFinanceParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof exportFinance>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getExportFinanceQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof exportFinance>>> = ({
+    signal,
+  }) => exportFinance(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof exportFinance>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ExportFinanceQueryResult = NonNullable<
+  Awaited<ReturnType<typeof exportFinance>>
+>;
+export type ExportFinanceQueryError = ErrorType<unknown>;
+
+export function useExportFinance<
+  TData = Awaited<ReturnType<typeof exportFinance>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ExportFinanceParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof exportFinance>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getExportFinanceQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getGetFinanceReportsUrl = (params: GetFinanceReportsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/admin/finance/reports?${stringifiedParams}`
+    : `/api/admin/finance/reports`;
+};
+
+export const getFinanceReports = async (
+  params: GetFinanceReportsParams,
+  options?: RequestInit,
+): Promise<FinanceReportsResponse> => {
+  return customFetch<FinanceReportsResponse>(getGetFinanceReportsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFinanceReportsQueryKey = (
+  params?: GetFinanceReportsParams,
+) => {
+  return [`/api/admin/finance/reports`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetFinanceReportsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFinanceReports>>,
+  TError = ErrorType<void>,
+>(
+  params: GetFinanceReportsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFinanceReports>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetFinanceReportsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getFinanceReports>>
+  > = ({ signal }) => getFinanceReports(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFinanceReports>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFinanceReportsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFinanceReports>>
+>;
+export type GetFinanceReportsQueryError = ErrorType<void>;
+
+export function useGetFinanceReports<
+  TData = Awaited<ReturnType<typeof getFinanceReports>>,
+  TError = ErrorType<void>,
+>(
+  params: GetFinanceReportsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFinanceReports>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFinanceReportsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getGetFinanceIntegrityUrl = () => {
+  return `/api/admin/finance/verification`;
+};
+
+export const getFinanceIntegrity = async (
+  options?: RequestInit,
+): Promise<FinanceIntegrityResponse> => {
+  return customFetch<FinanceIntegrityResponse>(getGetFinanceIntegrityUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFinanceIntegrityQueryKey = () => {
+  return [`/api/admin/finance/verification`] as const;
+};
+
+export const getGetFinanceIntegrityQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFinanceIntegrity>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFinanceIntegrity>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetFinanceIntegrityQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getFinanceIntegrity>>
+  > = ({ signal }) => getFinanceIntegrity({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFinanceIntegrity>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFinanceIntegrityQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFinanceIntegrity>>
+>;
+export type GetFinanceIntegrityQueryError = ErrorType<unknown>;
+
+export function useGetFinanceIntegrity<
+  TData = Awaited<ReturnType<typeof getFinanceIntegrity>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFinanceIntegrity>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFinanceIntegrityQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getRequestFinanceDocumentUrl = () => {
+  return `/api/admin/finance/documents`;
+};
+
+export const requestFinanceDocument = async (
+  financeDocumentInput: FinanceDocumentInput,
+  options?: RequestInit,
+): Promise<FinanceDocumentUpload> => {
+  return customFetch<FinanceDocumentUpload>(getRequestFinanceDocumentUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeDocumentInput),
+  });
+};
+
+export const getRequestFinanceDocumentMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof requestFinanceDocument>>,
+    TError,
+    { data: BodyType<FinanceDocumentInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof requestFinanceDocument>>,
+  TError,
+  { data: BodyType<FinanceDocumentInput> },
+  TContext
+> => {
+  const mutationKey = ["requestFinanceDocument"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof requestFinanceDocument>>,
+    { data: BodyType<FinanceDocumentInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return requestFinanceDocument(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RequestFinanceDocumentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof requestFinanceDocument>>
+>;
+export type RequestFinanceDocumentMutationBody = BodyType<FinanceDocumentInput>;
+export type RequestFinanceDocumentMutationError = ErrorType<unknown>;
+
+export const useRequestFinanceDocument = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof requestFinanceDocument>>,
+    TError,
+    { data: BodyType<FinanceDocumentInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof requestFinanceDocument>>,
+  TError,
+  { data: BodyType<FinanceDocumentInput> },
+  TContext
+> => {
+  return useMutation(getRequestFinanceDocumentMutationOptions(options));
+};
+
+export const getDownloadFinanceDocumentUrl = (id: string) => {
+  return `/api/admin/finance/documents/${id}`;
+};
+
+export const downloadFinanceDocument = async (
+  id: string,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDownloadFinanceDocumentUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getDownloadFinanceDocumentQueryKey = (id: string) => {
+  return [`/api/admin/finance/documents/${id}`] as const;
+};
+
+export const getDownloadFinanceDocumentQueryOptions = <
+  TData = Awaited<ReturnType<typeof downloadFinanceDocument>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof downloadFinanceDocument>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getDownloadFinanceDocumentQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof downloadFinanceDocument>>
+  > = ({ signal }) =>
+    downloadFinanceDocument(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof downloadFinanceDocument>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type DownloadFinanceDocumentQueryResult = NonNullable<
+  Awaited<ReturnType<typeof downloadFinanceDocument>>
+>;
+export type DownloadFinanceDocumentQueryError = ErrorType<unknown>;
+
+export function useDownloadFinanceDocument<
+  TData = Awaited<ReturnType<typeof downloadFinanceDocument>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof downloadFinanceDocument>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getDownloadFinanceDocumentQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getGetFinanceSettingsUrl = () => {
+  return `/api/admin/finance/settings`;
+};
+
+export const getFinanceSettings = async (
+  options?: RequestInit,
+): Promise<FinanceSettings> => {
+  return customFetch<FinanceSettings>(getGetFinanceSettingsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFinanceSettingsQueryKey = () => {
+  return [`/api/admin/finance/settings`] as const;
+};
+
+export const getGetFinanceSettingsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFinanceSettings>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFinanceSettings>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetFinanceSettingsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getFinanceSettings>>
+  > = ({ signal }) => getFinanceSettings({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFinanceSettings>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFinanceSettingsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFinanceSettings>>
+>;
+export type GetFinanceSettingsQueryError = ErrorType<unknown>;
+
+export function useGetFinanceSettings<
+  TData = Awaited<ReturnType<typeof getFinanceSettings>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFinanceSettings>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFinanceSettingsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getUpdateFinanceSettingsUrl = () => {
+  return `/api/admin/finance/settings`;
+};
+
+export const updateFinanceSettings = async (
+  financeSettingsInput: FinanceSettingsInput,
+  options?: RequestInit,
+): Promise<FinanceSettings> => {
+  return customFetch<FinanceSettings>(getUpdateFinanceSettingsUrl(), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeSettingsInput),
+  });
+};
+
+export const getUpdateFinanceSettingsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateFinanceSettings>>,
+    TError,
+    { data: BodyType<FinanceSettingsInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateFinanceSettings>>,
+  TError,
+  { data: BodyType<FinanceSettingsInput> },
+  TContext
+> => {
+  const mutationKey = ["updateFinanceSettings"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateFinanceSettings>>,
+    { data: BodyType<FinanceSettingsInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return updateFinanceSettings(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateFinanceSettingsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateFinanceSettings>>
+>;
+export type UpdateFinanceSettingsMutationBody = BodyType<FinanceSettingsInput>;
+export type UpdateFinanceSettingsMutationError = ErrorType<unknown>;
+
+export const useUpdateFinanceSettings = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateFinanceSettings>>,
+    TError,
+    { data: BodyType<FinanceSettingsInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateFinanceSettings>>,
+  TError,
+  { data: BodyType<FinanceSettingsInput> },
+  TContext
+> => {
+  return useMutation(getUpdateFinanceSettingsMutationOptions(options));
+};
+
+export const getListFinanceFiscalDocumentsUrl = () => {
+  return `/api/admin/finance/fiscal-documents`;
+};
+
+export const listFinanceFiscalDocuments = async (
+  options?: RequestInit,
+): Promise<FinanceFiscalDocumentsResponse> => {
+  return customFetch<FinanceFiscalDocumentsResponse>(
+    getListFinanceFiscalDocumentsUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListFinanceFiscalDocumentsQueryKey = () => {
+  return [`/api/admin/finance/fiscal-documents`] as const;
+};
+
+export const getListFinanceFiscalDocumentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listFinanceFiscalDocuments>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listFinanceFiscalDocuments>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListFinanceFiscalDocumentsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listFinanceFiscalDocuments>>
+  > = ({ signal }) => listFinanceFiscalDocuments({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listFinanceFiscalDocuments>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListFinanceFiscalDocumentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listFinanceFiscalDocuments>>
+>;
+export type ListFinanceFiscalDocumentsQueryError = ErrorType<unknown>;
+
+export function useListFinanceFiscalDocuments<
+  TData = Awaited<ReturnType<typeof listFinanceFiscalDocuments>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listFinanceFiscalDocuments>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListFinanceFiscalDocumentsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getIssueFinanceFiscalDocumentUrl = () => {
+  return `/api/admin/finance/fiscal-documents`;
+};
+
+export const issueFinanceFiscalDocument = async (
+  financeFiscalDocumentInput: FinanceFiscalDocumentInput,
+  options?: RequestInit,
+): Promise<FinanceFiscalDocument> => {
+  return customFetch<FinanceFiscalDocument>(
+    getIssueFinanceFiscalDocumentUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(financeFiscalDocumentInput),
+    },
+  );
+};
+
+export const getIssueFinanceFiscalDocumentMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof issueFinanceFiscalDocument>>,
+    TError,
+    { data: BodyType<FinanceFiscalDocumentInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof issueFinanceFiscalDocument>>,
+  TError,
+  { data: BodyType<FinanceFiscalDocumentInput> },
+  TContext
+> => {
+  const mutationKey = ["issueFinanceFiscalDocument"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof issueFinanceFiscalDocument>>,
+    { data: BodyType<FinanceFiscalDocumentInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return issueFinanceFiscalDocument(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type IssueFinanceFiscalDocumentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof issueFinanceFiscalDocument>>
+>;
+export type IssueFinanceFiscalDocumentMutationBody =
+  BodyType<FinanceFiscalDocumentInput>;
+export type IssueFinanceFiscalDocumentMutationError = ErrorType<unknown>;
+
+export const useIssueFinanceFiscalDocument = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof issueFinanceFiscalDocument>>,
+    TError,
+    { data: BodyType<FinanceFiscalDocumentInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof issueFinanceFiscalDocument>>,
+  TError,
+  { data: BodyType<FinanceFiscalDocumentInput> },
+  TContext
+> => {
+  return useMutation(getIssueFinanceFiscalDocumentMutationOptions(options));
+};
+
+export const getDownloadFinanceFiscalDocumentPdfUrl = (id: string) => {
+  return `/api/admin/finance/fiscal-documents/${id}/pdf`;
+};
+
+export const downloadFinanceFiscalDocumentPdf = async (
+  id: string,
+  options?: RequestInit,
+): Promise<Blob> => {
+  return customFetch<Blob>(getDownloadFinanceFiscalDocumentPdfUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getDownloadFinanceFiscalDocumentPdfQueryKey = (id: string) => {
+  return [`/api/admin/finance/fiscal-documents/${id}/pdf`] as const;
+};
+
+export const getDownloadFinanceFiscalDocumentPdfQueryOptions = <
+  TData = Awaited<ReturnType<typeof downloadFinanceFiscalDocumentPdf>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof downloadFinanceFiscalDocumentPdf>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getDownloadFinanceFiscalDocumentPdfQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof downloadFinanceFiscalDocumentPdf>>
+  > = ({ signal }) =>
+    downloadFinanceFiscalDocumentPdf(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof downloadFinanceFiscalDocumentPdf>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type DownloadFinanceFiscalDocumentPdfQueryResult = NonNullable<
+  Awaited<ReturnType<typeof downloadFinanceFiscalDocumentPdf>>
+>;
+export type DownloadFinanceFiscalDocumentPdfQueryError = ErrorType<unknown>;
+
+export function useDownloadFinanceFiscalDocumentPdf<
+  TData = Awaited<ReturnType<typeof downloadFinanceFiscalDocumentPdf>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof downloadFinanceFiscalDocumentPdf>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getDownloadFinanceFiscalDocumentPdfQueryOptions(
+    id,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getVoidFinanceFiscalDocumentUrl = (id: string) => {
+  return `/api/admin/finance/fiscal-documents/${id}/void`;
+};
+
+export const voidFinanceFiscalDocument = async (
+  id: string,
+  financeFiscalDocumentVoidInput: FinanceFiscalDocumentVoidInput,
+  options?: RequestInit,
+): Promise<FinanceFiscalDocument> => {
+  return customFetch<FinanceFiscalDocument>(
+    getVoidFinanceFiscalDocumentUrl(id),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(financeFiscalDocumentVoidInput),
+    },
+  );
+};
+
+export const getVoidFinanceFiscalDocumentMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof voidFinanceFiscalDocument>>,
+    TError,
+    { id: string; data: BodyType<FinanceFiscalDocumentVoidInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof voidFinanceFiscalDocument>>,
+  TError,
+  { id: string; data: BodyType<FinanceFiscalDocumentVoidInput> },
+  TContext
+> => {
+  const mutationKey = ["voidFinanceFiscalDocument"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof voidFinanceFiscalDocument>>,
+    { id: string; data: BodyType<FinanceFiscalDocumentVoidInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return voidFinanceFiscalDocument(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type VoidFinanceFiscalDocumentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof voidFinanceFiscalDocument>>
+>;
+export type VoidFinanceFiscalDocumentMutationBody =
+  BodyType<FinanceFiscalDocumentVoidInput>;
+export type VoidFinanceFiscalDocumentMutationError = ErrorType<unknown>;
+
+export const useVoidFinanceFiscalDocument = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof voidFinanceFiscalDocument>>,
+    TError,
+    { id: string; data: BodyType<FinanceFiscalDocumentVoidInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof voidFinanceFiscalDocument>>,
+  TError,
+  { id: string; data: BodyType<FinanceFiscalDocumentVoidInput> },
+  TContext
+> => {
+  return useMutation(getVoidFinanceFiscalDocumentMutationOptions(options));
+};
+
+/**
+ * @summary Elenca lavori e movimenti del bilancio interno
+ */
+export const getGetAdminFinanceUrl = (params: GetAdminFinanceParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/admin/finance?${stringifiedParams}`
+    : `/api/admin/finance`;
+};
+
+export const getAdminFinance = async (
+  params: GetAdminFinanceParams,
+  options?: RequestInit,
+): Promise<AdminFinanceData> => {
+  return customFetch<AdminFinanceData>(getGetAdminFinanceUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetAdminFinanceQueryKey = (params?: GetAdminFinanceParams) => {
+  return [`/api/admin/finance`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetAdminFinanceQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAdminFinance>>,
+  TError = ErrorType<void>,
+>(
+  params: GetAdminFinanceParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getAdminFinance>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetAdminFinanceQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminFinance>>> = ({
+    signal,
+  }) => getAdminFinance(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAdminFinance>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetAdminFinanceQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAdminFinance>>
+>;
+export type GetAdminFinanceQueryError = ErrorType<void>;
+
+/**
+ * @summary Elenca lavori e movimenti del bilancio interno
+ */
+
+export function useGetAdminFinance<
+  TData = Awaited<ReturnType<typeof getAdminFinance>>,
+  TError = ErrorType<void>,
+>(
+  params: GetAdminFinanceParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getAdminFinance>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetAdminFinanceQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Riepilogo del bilancio e prima nota
+ */
+export const getGetFinanceLedgerUrl = (params: GetFinanceLedgerParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/admin/finance/ledger?${stringifiedParams}`
+    : `/api/admin/finance/ledger`;
+};
+
+export const getFinanceLedger = async (
+  params: GetFinanceLedgerParams,
+  options?: RequestInit,
+): Promise<FinanceLedgerData> => {
+  return customFetch<FinanceLedgerData>(getGetFinanceLedgerUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFinanceLedgerQueryKey = (
+  params?: GetFinanceLedgerParams,
+) => {
+  return [`/api/admin/finance/ledger`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetFinanceLedgerQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFinanceLedger>>,
+  TError = ErrorType<void>,
+>(
+  params: GetFinanceLedgerParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFinanceLedger>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetFinanceLedgerQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getFinanceLedger>>
+  > = ({ signal }) => getFinanceLedger(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFinanceLedger>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFinanceLedgerQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFinanceLedger>>
+>;
+export type GetFinanceLedgerQueryError = ErrorType<void>;
+
+/**
+ * @summary Riepilogo del bilancio e prima nota
+ */
+
+export function useGetFinanceLedger<
+  TData = Awaited<ReturnType<typeof getFinanceLedger>>,
+  TError = ErrorType<void>,
+>(
+  params: GetFinanceLedgerParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFinanceLedger>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFinanceLedgerQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateFinanceAccountUrl = () => {
+  return `/api/admin/finance/ledger/accounts`;
+};
+
+export const createFinanceAccount = async (
+  financeAccountInput: FinanceAccountInput,
+  options?: RequestInit,
+): Promise<FinanceAccount> => {
+  return customFetch<FinanceAccount>(getCreateFinanceAccountUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeAccountInput),
+  });
+};
+
+export const getCreateFinanceAccountMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFinanceAccount>>,
+    TError,
+    { data: BodyType<FinanceAccountInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createFinanceAccount>>,
+  TError,
+  { data: BodyType<FinanceAccountInput> },
+  TContext
+> => {
+  const mutationKey = ["createFinanceAccount"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createFinanceAccount>>,
+    { data: BodyType<FinanceAccountInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createFinanceAccount(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateFinanceAccountMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createFinanceAccount>>
+>;
+export type CreateFinanceAccountMutationBody = BodyType<FinanceAccountInput>;
+export type CreateFinanceAccountMutationError = ErrorType<void>;
+
+export const useCreateFinanceAccount = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFinanceAccount>>,
+    TError,
+    { data: BodyType<FinanceAccountInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createFinanceAccount>>,
+  TError,
+  { data: BodyType<FinanceAccountInput> },
+  TContext
+> => {
+  return useMutation(getCreateFinanceAccountMutationOptions(options));
+};
+
+export const getCreateFinanceObligationUrl = () => {
+  return `/api/admin/finance/ledger/obligations`;
+};
+
+export const createFinanceObligation = async (
+  financeObligationInput: FinanceObligationInput,
+  options?: RequestInit,
+): Promise<FinanceLedgerObligation> => {
+  return customFetch<FinanceLedgerObligation>(getCreateFinanceObligationUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeObligationInput),
+  });
+};
+
+export const getCreateFinanceObligationMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFinanceObligation>>,
+    TError,
+    { data: BodyType<FinanceObligationInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createFinanceObligation>>,
+  TError,
+  { data: BodyType<FinanceObligationInput> },
+  TContext
+> => {
+  const mutationKey = ["createFinanceObligation"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createFinanceObligation>>,
+    { data: BodyType<FinanceObligationInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createFinanceObligation(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateFinanceObligationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createFinanceObligation>>
+>;
+export type CreateFinanceObligationMutationBody =
+  BodyType<FinanceObligationInput>;
+export type CreateFinanceObligationMutationError = ErrorType<void>;
+
+export const useCreateFinanceObligation = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFinanceObligation>>,
+    TError,
+    { data: BodyType<FinanceObligationInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createFinanceObligation>>,
+  TError,
+  { data: BodyType<FinanceObligationInput> },
+  TContext
+> => {
+  return useMutation(getCreateFinanceObligationMutationOptions(options));
+};
+
+export const getCreateFinanceMovementUrl = () => {
+  return `/api/admin/finance/ledger/movements`;
+};
+
+export const createFinanceMovement = async (
+  financeMovementInput: FinanceMovementInput,
+  options?: RequestInit,
+): Promise<FinanceLedgerMovement> => {
+  return customFetch<FinanceLedgerMovement>(getCreateFinanceMovementUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeMovementInput),
+  });
+};
+
+export const getCreateFinanceMovementMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFinanceMovement>>,
+    TError,
+    { data: BodyType<FinanceMovementInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createFinanceMovement>>,
+  TError,
+  { data: BodyType<FinanceMovementInput> },
+  TContext
+> => {
+  const mutationKey = ["createFinanceMovement"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createFinanceMovement>>,
+    { data: BodyType<FinanceMovementInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createFinanceMovement(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateFinanceMovementMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createFinanceMovement>>
+>;
+export type CreateFinanceMovementMutationBody = BodyType<FinanceMovementInput>;
+export type CreateFinanceMovementMutationError = ErrorType<void>;
+
+export const useCreateFinanceMovement = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFinanceMovement>>,
+    TError,
+    { data: BodyType<FinanceMovementInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createFinanceMovement>>,
+  TError,
+  { data: BodyType<FinanceMovementInput> },
+  TContext
+> => {
+  return useMutation(getCreateFinanceMovementMutationOptions(options));
+};
+
+export const getReconcileFinanceHistoryUrl = () => {
+  return `/api/admin/finance/ledger/reconcile`;
+};
+
+export const reconcileFinanceHistory = async (
+  financeReconciliationInput: FinanceReconciliationInput,
+  options?: RequestInit,
+): Promise<FinanceLedgerMovement> => {
+  return customFetch<FinanceLedgerMovement>(getReconcileFinanceHistoryUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeReconciliationInput),
+  });
+};
+
+export const getReconcileFinanceHistoryMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof reconcileFinanceHistory>>,
+    TError,
+    { data: BodyType<FinanceReconciliationInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof reconcileFinanceHistory>>,
+  TError,
+  { data: BodyType<FinanceReconciliationInput> },
+  TContext
+> => {
+  const mutationKey = ["reconcileFinanceHistory"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof reconcileFinanceHistory>>,
+    { data: BodyType<FinanceReconciliationInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return reconcileFinanceHistory(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReconcileFinanceHistoryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof reconcileFinanceHistory>>
+>;
+export type ReconcileFinanceHistoryMutationBody =
+  BodyType<FinanceReconciliationInput>;
+export type ReconcileFinanceHistoryMutationError = ErrorType<void>;
+
+export const useReconcileFinanceHistory = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof reconcileFinanceHistory>>,
+    TError,
+    { data: BodyType<FinanceReconciliationInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof reconcileFinanceHistory>>,
+  TError,
+  { data: BodyType<FinanceReconciliationInput> },
+  TContext
+> => {
+  return useMutation(getReconcileFinanceHistoryMutationOptions(options));
+};
+
+/**
+ * @summary Aggiunge un cliente all’anagrafica contabile
+ */
+export const getCreateAdminFinanceClientUrl = () => {
+  return `/api/admin/finance/clients`;
+};
+
+export const createAdminFinanceClient = async (
+  financeClientInput: FinanceClientInput,
+  options?: RequestInit,
+): Promise<AdminFinanceClient> => {
+  return customFetch<AdminFinanceClient>(getCreateAdminFinanceClientUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeClientInput),
+  });
+};
+
+export const getCreateAdminFinanceClientMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAdminFinanceClient>>,
+    TError,
+    { data: BodyType<FinanceClientInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAdminFinanceClient>>,
+  TError,
+  { data: BodyType<FinanceClientInput> },
+  TContext
+> => {
+  const mutationKey = ["createAdminFinanceClient"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAdminFinanceClient>>,
+    { data: BodyType<FinanceClientInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createAdminFinanceClient(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAdminFinanceClientMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAdminFinanceClient>>
+>;
+export type CreateAdminFinanceClientMutationBody = BodyType<FinanceClientInput>;
+export type CreateAdminFinanceClientMutationError = ErrorType<void>;
+
+/**
+ * @summary Aggiunge un cliente all’anagrafica contabile
+ */
+export const useCreateAdminFinanceClient = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAdminFinanceClient>>,
+    TError,
+    { data: BodyType<FinanceClientInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createAdminFinanceClient>>,
+  TError,
+  { data: BodyType<FinanceClientInput> },
+  TContext
+> => {
+  return useMutation(getCreateAdminFinanceClientMutationOptions(options));
+};
+
+export const getUpdateAdminFinanceClientUrl = (id: string) => {
+  return `/api/admin/finance/clients/${id}`;
+};
+
+export const updateAdminFinanceClient = async (
+  id: string,
+  financeClientUpdate: FinanceClientUpdate,
+  options?: RequestInit,
+): Promise<AdminFinanceClient> => {
+  return customFetch<AdminFinanceClient>(getUpdateAdminFinanceClientUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeClientUpdate),
+  });
+};
+
+export const getUpdateAdminFinanceClientMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdminFinanceClient>>,
+    TError,
+    { id: string; data: BodyType<FinanceClientUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateAdminFinanceClient>>,
+  TError,
+  { id: string; data: BodyType<FinanceClientUpdate> },
+  TContext
+> => {
+  const mutationKey = ["updateAdminFinanceClient"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateAdminFinanceClient>>,
+    { id: string; data: BodyType<FinanceClientUpdate> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateAdminFinanceClient(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateAdminFinanceClientMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateAdminFinanceClient>>
+>;
+export type UpdateAdminFinanceClientMutationBody =
+  BodyType<FinanceClientUpdate>;
+export type UpdateAdminFinanceClientMutationError = ErrorType<void>;
+
+export const useUpdateAdminFinanceClient = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdminFinanceClient>>,
+    TError,
+    { id: string; data: BodyType<FinanceClientUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateAdminFinanceClient>>,
+  TError,
+  { id: string; data: BodyType<FinanceClientUpdate> },
+  TContext
+> => {
+  return useMutation(getUpdateAdminFinanceClientMutationOptions(options));
+};
+
+export const getListAdminFinanceSuppliersUrl = () => {
+  return `/api/admin/finance/suppliers`;
+};
+
+export const listAdminFinanceSuppliers = async (
+  options?: RequestInit,
+): Promise<AdminFinanceSupplier[]> => {
+  return customFetch<AdminFinanceSupplier[]>(
+    getListAdminFinanceSuppliersUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListAdminFinanceSuppliersQueryKey = () => {
+  return [`/api/admin/finance/suppliers`] as const;
+};
+
+export const getListAdminFinanceSuppliersQueryOptions = <
+  TData = Awaited<ReturnType<typeof listAdminFinanceSuppliers>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listAdminFinanceSuppliers>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListAdminFinanceSuppliersQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listAdminFinanceSuppliers>>
+  > = ({ signal }) => listAdminFinanceSuppliers({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listAdminFinanceSuppliers>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListAdminFinanceSuppliersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listAdminFinanceSuppliers>>
+>;
+export type ListAdminFinanceSuppliersQueryError = ErrorType<unknown>;
+
+export function useListAdminFinanceSuppliers<
+  TData = Awaited<ReturnType<typeof listAdminFinanceSuppliers>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listAdminFinanceSuppliers>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListAdminFinanceSuppliersQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateAdminFinanceSupplierUrl = () => {
+  return `/api/admin/finance/suppliers`;
+};
+
+export const createAdminFinanceSupplier = async (
+  financeSupplierInput: FinanceSupplierInput,
+  options?: RequestInit,
+): Promise<AdminFinanceSupplier> => {
+  return customFetch<AdminFinanceSupplier>(getCreateAdminFinanceSupplierUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeSupplierInput),
+  });
+};
+
+export const getCreateAdminFinanceSupplierMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAdminFinanceSupplier>>,
+    TError,
+    { data: BodyType<FinanceSupplierInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAdminFinanceSupplier>>,
+  TError,
+  { data: BodyType<FinanceSupplierInput> },
+  TContext
+> => {
+  const mutationKey = ["createAdminFinanceSupplier"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAdminFinanceSupplier>>,
+    { data: BodyType<FinanceSupplierInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createAdminFinanceSupplier(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAdminFinanceSupplierMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAdminFinanceSupplier>>
+>;
+export type CreateAdminFinanceSupplierMutationBody =
+  BodyType<FinanceSupplierInput>;
+export type CreateAdminFinanceSupplierMutationError = ErrorType<void>;
+
+export const useCreateAdminFinanceSupplier = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAdminFinanceSupplier>>,
+    TError,
+    { data: BodyType<FinanceSupplierInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createAdminFinanceSupplier>>,
+  TError,
+  { data: BodyType<FinanceSupplierInput> },
+  TContext
+> => {
+  return useMutation(getCreateAdminFinanceSupplierMutationOptions(options));
+};
+
+export const getUpdateAdminFinanceSupplierUrl = (id: string) => {
+  return `/api/admin/finance/suppliers/${id}`;
+};
+
+export const updateAdminFinanceSupplier = async (
+  id: string,
+  financeSupplierUpdate: FinanceSupplierUpdate,
+  options?: RequestInit,
+): Promise<AdminFinanceSupplier> => {
+  return customFetch<AdminFinanceSupplier>(
+    getUpdateAdminFinanceSupplierUrl(id),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(financeSupplierUpdate),
+    },
+  );
+};
+
+export const getUpdateAdminFinanceSupplierMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdminFinanceSupplier>>,
+    TError,
+    { id: string; data: BodyType<FinanceSupplierUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateAdminFinanceSupplier>>,
+  TError,
+  { id: string; data: BodyType<FinanceSupplierUpdate> },
+  TContext
+> => {
+  const mutationKey = ["updateAdminFinanceSupplier"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateAdminFinanceSupplier>>,
+    { id: string; data: BodyType<FinanceSupplierUpdate> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateAdminFinanceSupplier(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateAdminFinanceSupplierMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateAdminFinanceSupplier>>
+>;
+export type UpdateAdminFinanceSupplierMutationBody =
+  BodyType<FinanceSupplierUpdate>;
+export type UpdateAdminFinanceSupplierMutationError = ErrorType<void>;
+
+export const useUpdateAdminFinanceSupplier = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdminFinanceSupplier>>,
+    TError,
+    { id: string; data: BodyType<FinanceSupplierUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateAdminFinanceSupplier>>,
+  TError,
+  { id: string; data: BodyType<FinanceSupplierUpdate> },
+  TContext
+> => {
+  return useMutation(getUpdateAdminFinanceSupplierMutationOptions(options));
+};
+
+/**
+ * @summary Registra un nuovo lavoro
+ */
+export const getCreateAdminFinanceProjectUrl = () => {
+  return `/api/admin/finance/projects`;
+};
+
+export const createAdminFinanceProject = async (
+  financeProjectInput: FinanceProjectInput,
+  options?: RequestInit,
+): Promise<AdminFinanceProject> => {
+  return customFetch<AdminFinanceProject>(getCreateAdminFinanceProjectUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeProjectInput),
+  });
+};
+
+export const getCreateAdminFinanceProjectMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAdminFinanceProject>>,
+    TError,
+    { data: BodyType<FinanceProjectInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAdminFinanceProject>>,
+  TError,
+  { data: BodyType<FinanceProjectInput> },
+  TContext
+> => {
+  const mutationKey = ["createAdminFinanceProject"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAdminFinanceProject>>,
+    { data: BodyType<FinanceProjectInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createAdminFinanceProject(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAdminFinanceProjectMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAdminFinanceProject>>
+>;
+export type CreateAdminFinanceProjectMutationBody =
+  BodyType<FinanceProjectInput>;
+export type CreateAdminFinanceProjectMutationError = ErrorType<void>;
+
+/**
+ * @summary Registra un nuovo lavoro
+ */
+export const useCreateAdminFinanceProject = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAdminFinanceProject>>,
+    TError,
+    { data: BodyType<FinanceProjectInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createAdminFinanceProject>>,
+  TError,
+  { data: BodyType<FinanceProjectInput> },
+  TContext
+> => {
+  return useMutation(getCreateAdminFinanceProjectMutationOptions(options));
+};
+
+export const getUpdateAdminFinanceProjectUrl = (id: string) => {
+  return `/api/admin/finance/projects/${id}`;
+};
+
+export const updateAdminFinanceProject = async (
+  id: string,
+  financeProjectUpdate: FinanceProjectUpdate,
+  options?: RequestInit,
+): Promise<AdminFinanceProject> => {
+  return customFetch<AdminFinanceProject>(getUpdateAdminFinanceProjectUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeProjectUpdate),
+  });
+};
+
+export const getUpdateAdminFinanceProjectMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdminFinanceProject>>,
+    TError,
+    { id: string; data: BodyType<FinanceProjectUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateAdminFinanceProject>>,
+  TError,
+  { id: string; data: BodyType<FinanceProjectUpdate> },
+  TContext
+> => {
+  const mutationKey = ["updateAdminFinanceProject"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateAdminFinanceProject>>,
+    { id: string; data: BodyType<FinanceProjectUpdate> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateAdminFinanceProject(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateAdminFinanceProjectMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateAdminFinanceProject>>
+>;
+export type UpdateAdminFinanceProjectMutationBody =
+  BodyType<FinanceProjectUpdate>;
+export type UpdateAdminFinanceProjectMutationError = ErrorType<void>;
+
+export const useUpdateAdminFinanceProject = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdminFinanceProject>>,
+    TError,
+    { id: string; data: BodyType<FinanceProjectUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateAdminFinanceProject>>,
+  TError,
+  { id: string; data: BodyType<FinanceProjectUpdate> },
+  TContext
+> => {
+  return useMutation(getUpdateAdminFinanceProjectMutationOptions(options));
+};
+
+/**
+ * @summary Registra una scadenza, un incasso o una spesa
+ */
+export const getCreateAdminFinanceEntryUrl = () => {
+  return `/api/admin/finance/entries`;
+};
+
+export const createAdminFinanceEntry = async (
+  financeEntryInput: FinanceEntryInput,
+  options?: RequestInit,
+): Promise<AdminFinanceEntry> => {
+  return customFetch<AdminFinanceEntry>(getCreateAdminFinanceEntryUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeEntryInput),
+  });
+};
+
+export const getCreateAdminFinanceEntryMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAdminFinanceEntry>>,
+    TError,
+    { data: BodyType<FinanceEntryInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAdminFinanceEntry>>,
+  TError,
+  { data: BodyType<FinanceEntryInput> },
+  TContext
+> => {
+  const mutationKey = ["createAdminFinanceEntry"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAdminFinanceEntry>>,
+    { data: BodyType<FinanceEntryInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createAdminFinanceEntry(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAdminFinanceEntryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAdminFinanceEntry>>
+>;
+export type CreateAdminFinanceEntryMutationBody = BodyType<FinanceEntryInput>;
+export type CreateAdminFinanceEntryMutationError = ErrorType<void>;
+
+/**
+ * @summary Registra una scadenza, un incasso o una spesa
+ */
+export const useCreateAdminFinanceEntry = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAdminFinanceEntry>>,
+    TError,
+    { data: BodyType<FinanceEntryInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createAdminFinanceEntry>>,
+  TError,
+  { data: BodyType<FinanceEntryInput> },
+  TContext
+> => {
+  return useMutation(getCreateAdminFinanceEntryMutationOptions(options));
+};
+
+export const getUpdateAdminFinanceEntryUrl = (id: string) => {
+  return `/api/admin/finance/entries/${id}`;
+};
+
+export const updateAdminFinanceEntry = async (
+  id: string,
+  financeEntryUpdate: FinanceEntryUpdate,
+  options?: RequestInit,
+): Promise<AdminFinanceEntry> => {
+  return customFetch<AdminFinanceEntry>(getUpdateAdminFinanceEntryUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financeEntryUpdate),
+  });
+};
+
+export const getUpdateAdminFinanceEntryMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdminFinanceEntry>>,
+    TError,
+    { id: string; data: BodyType<FinanceEntryUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateAdminFinanceEntry>>,
+  TError,
+  { id: string; data: BodyType<FinanceEntryUpdate> },
+  TContext
+> => {
+  const mutationKey = ["updateAdminFinanceEntry"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateAdminFinanceEntry>>,
+    { id: string; data: BodyType<FinanceEntryUpdate> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateAdminFinanceEntry(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateAdminFinanceEntryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateAdminFinanceEntry>>
+>;
+export type UpdateAdminFinanceEntryMutationBody = BodyType<FinanceEntryUpdate>;
+export type UpdateAdminFinanceEntryMutationError = ErrorType<void>;
+
+export const useUpdateAdminFinanceEntry = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdminFinanceEntry>>,
+    TError,
+    { id: string; data: BodyType<FinanceEntryUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateAdminFinanceEntry>>,
+  TError,
+  { id: string; data: BodyType<FinanceEntryUpdate> },
+  TContext
+> => {
+  return useMutation(getUpdateAdminFinanceEntryMutationOptions(options));
+};
+
+export const getDeleteAdminFinanceEntryUrl = (id: string) => {
+  return `/api/admin/finance/entries/${id}`;
+};
+
+export const deleteAdminFinanceEntry = async (
+  id: string,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteAdminFinanceEntryUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteAdminFinanceEntryMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteAdminFinanceEntry>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteAdminFinanceEntry>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["deleteAdminFinanceEntry"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteAdminFinanceEntry>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteAdminFinanceEntry(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteAdminFinanceEntryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteAdminFinanceEntry>>
+>;
+
+export type DeleteAdminFinanceEntryMutationError = ErrorType<void>;
+
+export const useDeleteAdminFinanceEntry = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteAdminFinanceEntry>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteAdminFinanceEntry>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getDeleteAdminFinanceEntryMutationOptions(options));
+};
+
+export const getMarkAdminFinanceEntryPaidUrl = (id: string) => {
+  return `/api/admin/finance/entries/${id}/paid`;
+};
+
+export const markAdminFinanceEntryPaid = async (
+  id: string,
+  options?: RequestInit,
+): Promise<AdminFinanceEntry> => {
+  return customFetch<AdminFinanceEntry>(getMarkAdminFinanceEntryPaidUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getMarkAdminFinanceEntryPaidMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markAdminFinanceEntryPaid>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof markAdminFinanceEntryPaid>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["markAdminFinanceEntryPaid"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof markAdminFinanceEntryPaid>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return markAdminFinanceEntryPaid(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MarkAdminFinanceEntryPaidMutationResult = NonNullable<
+  Awaited<ReturnType<typeof markAdminFinanceEntryPaid>>
+>;
+
+export type MarkAdminFinanceEntryPaidMutationError = ErrorType<void>;
+
+export const useMarkAdminFinanceEntryPaid = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markAdminFinanceEntryPaid>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof markAdminFinanceEntryPaid>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getMarkAdminFinanceEntryPaidMutationOptions(options));
+};
+
 export const getRecordSiteVisitUrl = () => {
   return `/api/visits`;
 };
@@ -900,6 +4726,96 @@ export const useSubmitContact = <
   TContext
 > => {
   return useMutation(getSubmitContactMutationOptions(options));
+};
+
+/**
+ * @summary Richiede un controllo gratuito del sito
+ */
+export const getSubmitSiteControlRequestUrl = () => {
+  return `/api/controlli`;
+};
+
+export const submitSiteControlRequest = async (
+  siteControlRequestInput: SiteControlRequestInput,
+  options?: RequestInit,
+): Promise<SiteControlRequestReceipt> => {
+  return customFetch<SiteControlRequestReceipt>(
+    getSubmitSiteControlRequestUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(siteControlRequestInput),
+    },
+  );
+};
+
+export const getSubmitSiteControlRequestMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitSiteControlRequest>>,
+    TError,
+    { data: BodyType<SiteControlRequestInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof submitSiteControlRequest>>,
+  TError,
+  { data: BodyType<SiteControlRequestInput> },
+  TContext
+> => {
+  const mutationKey = ["submitSiteControlRequest"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof submitSiteControlRequest>>,
+    { data: BodyType<SiteControlRequestInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return submitSiteControlRequest(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SubmitSiteControlRequestMutationResult = NonNullable<
+  Awaited<ReturnType<typeof submitSiteControlRequest>>
+>;
+export type SubmitSiteControlRequestMutationBody =
+  BodyType<SiteControlRequestInput>;
+export type SubmitSiteControlRequestMutationError = ErrorType<void>;
+
+/**
+ * @summary Richiede un controllo gratuito del sito
+ */
+export const useSubmitSiteControlRequest = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitSiteControlRequest>>,
+    TError,
+    { data: BodyType<SiteControlRequestInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof submitSiteControlRequest>>,
+  TError,
+  { data: BodyType<SiteControlRequestInput> },
+  TContext
+> => {
+  return useMutation(getSubmitSiteControlRequestMutationOptions(options));
 };
 
 export const getGetTrackingConfigUrl = () => {

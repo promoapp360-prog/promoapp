@@ -120,6 +120,637 @@ paths:
       responses:
         "204": { description: Recensione eliminata }
         "404": { description: Recensione non trovata }
+  /admin/controlli:
+    get:
+      operationId: listAdminSiteControlRequests
+      summary: Elenca le richieste di controllo sito
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/SiteControlRequestStatus"
+      responses:
+        "200":
+          description: Richieste di controllo ricevute
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AdminSiteControlRequest" }
+        "400": { description: Stato non valido }
+  /admin/controlli/{id}:
+    patch:
+      operationId: updateAdminSiteControlRequest
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SiteControlRequestStatusInput" }
+      responses:
+        "200":
+          description: Stato aggiornato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSiteControlRequest" }
+        "400": { description: Stato non valido }
+        "404": { description: Richiesta non trovata }
+  /admin/finance/workspace:
+    get:
+      operationId: getFinanceWorkspace
+      responses:
+        "200":
+          description: Collegamenti storici, ricorrenze e rettifiche
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceWorkspace" }
+  /admin/finance/recurring:
+    post:
+      operationId: saveFinanceRecurring
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceRecurringInput" }
+      responses:
+        "200": { description: Ricorrenza salvata }
+  /admin/finance/recurring/{id}/generate:
+    post:
+      operationId: generateFinanceRecurring
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceRecurringGenerationInput" }
+      responses:
+        "200": { description: Prossima scadenza creata una sola volta }
+  /admin/finance/quotes:
+    get:
+      operationId: listFinanceQuotes
+      responses:
+        "200":
+          description: Preventivi interni del gestionale PromoApp
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceQuotesResponse" }
+    post:
+      operationId: createFinanceQuote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceQuoteInput" }
+      responses:
+        "201":
+          description: Preventivo creato con numero progressivo annuale
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceQuote" }
+        "400": { description: Dati del preventivo non validi }
+  /admin/finance/quotes/{id}:
+    patch:
+      operationId: updateFinanceQuote
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceQuoteUpdate" }
+      responses:
+        "200":
+          description: Preventivo aggiornato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceQuote" }
+        "400": { description: Preventivo non modificabile o dati non validi }
+        "404": { description: Preventivo non trovato }
+  /admin/finance/quotes/{id}/status:
+    post:
+      operationId: updateFinanceQuoteStatus
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceQuoteStatusInput" }
+      responses:
+        "200":
+          description: Stato commerciale del preventivo aggiornato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceQuote" }
+        "400": { description: Transizione di stato non valida }
+        "404": { description: Preventivo non trovato }
+  /admin/finance/quotes/{id}/convert:
+    post:
+      operationId: convertFinanceQuoteToProject
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceQuoteConversionInput" }
+      responses:
+        "201":
+          description: Preventivo accettato e lavoro creato con rate collegate
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceQuoteConversionResponse" }
+        "400": { description: Piano pagamenti o lavoro non valido }
+        "404": { description: Preventivo o cliente non trovato }
+        "409": { description: Preventivo già convertito }
+  /admin/finance/schedule:
+    get:
+      operationId: getFinanceSchedule
+      parameters:
+        - { name: month, in: query, required: true, schema: { type: string, pattern: "^\\d{4}-(0[1-9]|1[0-2])$" } }
+      responses:
+        "200":
+          description: Scadenze, canoni, consegne e promemoria del mese
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceScheduleResponse" }
+        "400": { description: Mese non valido }
+  /admin/finance/manual-reminders:
+    post:
+      operationId: createFinanceManualReminder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceManualReminderInput" }
+      responses:
+        "201":
+          description: Promemoria manuale creato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceManualReminder" }
+        "400": { description: Dati del promemoria non validi }
+  /admin/finance/manual-reminders/{id}:
+    patch:
+      operationId: updateFinanceManualReminder
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceManualReminderUpdate" }
+      responses:
+        "200":
+          description: Promemoria aggiornato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceManualReminder" }
+        "404": { description: Promemoria non trovato }
+  /admin/finance/reminders/{id}:
+    get:
+      operationId: getFinanceReminder
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Bozza manuale, nessun invio automatico
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceReminder" }
+        "409": { description: Credito non confermato o non scaduto }
+  /admin/finance/import-transactions/preview:
+    post:
+      operationId: previewFinanceTransactions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceTransactionPreviewInput" }
+      responses:
+        "200":
+          description: Confronto non modificante di transazioni reali
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceImportPreview" }
+  /admin/finance/development-transfer:
+    post:
+      operationId: transferDevelopmentFinance
+      summary: Trasferisce dati contabili solo in un archivio ancora vuoto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceDevelopmentTransferInput" }
+      responses:
+        "201":
+          description: Dati contabili trasferiti senza transazioni inventate
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceDevelopmentTransferResult" }
+        "400": { description: Archivio di trasferimento non valido }
+        "409": { description: Il database contiene già dati contabili }
+  /admin/finance/import-preview:
+    get:
+      operationId: getFinanceImportPreview
+      responses:
+        "200":
+          description: Anteprima non modificante
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceImportPreview" }
+    post:
+      operationId: confirmFinanceImport
+      responses:
+        "423": { description: Importazione definitiva bloccata in attesa di autorizzazione separata }
+  /admin/finance/export:
+    get:
+      operationId: exportFinance
+      parameters:
+        - { name: format, in: query, schema: { type: string, enum: [csv, xlsx], default: csv } }
+      responses:
+        "200": { description: Esportazione riservata di dati e rettifiche }
+  /admin/finance/reports:
+    get:
+      operationId: getFinanceReports
+      parameters:
+        - { name: periodType, in: query, required: true, schema: { type: string, enum: [month, year] } }
+        - { name: period, in: query, required: true, schema: { type: string, pattern: "^\\d{4}(-\\d{2})?$" } }
+      responses:
+        "200":
+          description: Riepiloghi economici e dettagli per cliente e spesa
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceReportsResponse" }
+        "400": { description: Periodo non valido }
+  /admin/finance/verification:
+    get:
+      operationId: getFinanceIntegrity
+      responses:
+        "200":
+          description: Controlli di coerenza in sola lettura
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceIntegrityResponse" }
+  /admin/finance/documents:
+    post:
+      operationId: requestFinanceDocument
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceDocumentInput" }
+      responses:
+        "200":
+          description: Caricamento diretto riservato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceDocumentUpload" }
+  /admin/finance/documents/{id}:
+    get:
+      operationId: downloadFinanceDocument
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Documento riservato }
+  /admin/finance/settings:
+    get:
+      operationId: getFinanceSettings
+      responses:
+        "200":
+          description: Intestazione e regimi fiscali configurati
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceSettings" }
+    put:
+      operationId: updateFinanceSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceSettingsInput" }
+      responses:
+        "200":
+          description: Impostazioni salvate
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceSettings" }
+  /admin/finance/fiscal-documents:
+    get:
+      operationId: listFinanceFiscalDocuments
+      responses:
+        "200":
+          description: Documenti fiscali del gestionale
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceFiscalDocumentsResponse" }
+    post:
+      operationId: issueFinanceFiscalDocument
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceFiscalDocumentInput" }
+      responses:
+        "201":
+          description: Documento numerato e PDF archiviato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceFiscalDocument" }
+  /admin/finance/fiscal-documents/{id}/pdf:
+    get:
+      operationId: downloadFinanceFiscalDocumentPdf
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: PDF fiscale riservato
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+  /admin/finance/fiscal-documents/{id}/void:
+    post:
+      operationId: voidFinanceFiscalDocument
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceFiscalDocumentVoidInput" }
+      responses:
+        "200":
+          description: Documento annullato senza riutilizzare il numero
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceFiscalDocument" }
+  /admin/finance:
+    get:
+      operationId: getAdminFinance
+      summary: Elenca lavori e movimenti del bilancio interno
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema: { type: string, pattern: "^\\d{4}-(0[1-9]|1[0-2])$" }
+      responses:
+        "200":
+          description: Riepilogo mensile, lavori e movimenti
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminFinanceData" }
+        "400": { description: Mese non valido }
+  /admin/finance/ledger:
+    get:
+      operationId: getFinanceLedger
+      summary: Riepilogo del bilancio e prima nota
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema: { type: string, pattern: "^\\d{4}-(0[1-9]|1[0-2])$" }
+      responses:
+        "200":
+          description: Totali complessivi, periodo, scadenze e movimenti
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceLedgerData" }
+        "400": { description: Mese non valido }
+  /admin/finance/ledger/accounts:
+    post:
+      operationId: createFinanceAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceAccountInput" }
+      responses:
+        "201":
+          description: Conto creato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceAccount" }
+        "400": { description: Dati del conto non validi }
+        "409": { description: Nome conto già presente }
+  /admin/finance/ledger/obligations:
+    post:
+      operationId: createFinanceObligation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceObligationInput" }
+      responses:
+        "201":
+          description: Scadenza creata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceLedgerObligation" }
+        "400": { description: Dati della scadenza non validi }
+        "404": { description: "Cliente, lavoro o fornitore non trovato" }
+  /admin/finance/ledger/movements:
+    post:
+      operationId: createFinanceMovement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceMovementInput" }
+      responses:
+        "201":
+          description: Incasso o pagamento registrato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceLedgerMovement" }
+        "400": { description: "Importo, conto o ripartizione non validi" }
+        "404": { description: Conto o scadenza non trovati }
+  /admin/finance/ledger/reconcile:
+    post:
+      operationId: reconcileFinanceHistory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceReconciliationInput" }
+      responses:
+        "201":
+          description: Dato storico confermato e registrato come movimento
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceLedgerMovement" }
+        "400": { description: Data o importo da riconciliare non validi }
+        "404": { description: Dato storico o conto non trovato }
+        "409": { description: Dato storico già riconciliato }
+  /admin/finance/clients:
+    post:
+      operationId: createAdminFinanceClient
+      summary: Aggiunge un cliente all’anagrafica contabile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceClientInput" }
+      responses:
+        "201":
+          description: Cliente registrato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminFinanceClient" }
+        "400": { description: Dati cliente non validi }
+        "409": { description: Cliente già presente }
+  /admin/finance/clients/{id}:
+    patch:
+      operationId: updateAdminFinanceClient
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceClientUpdate" }
+      responses:
+        "200":
+          description: Cliente aggiornato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminFinanceClient" }
+        "400": { description: Dati cliente non validi }
+        "404": { description: Cliente non trovato }
+        "409": { description: Esiste già un cliente con questi dati }
+  /admin/finance/suppliers:
+    get:
+      operationId: listAdminFinanceSuppliers
+      responses:
+        "200":
+          description: Elenco fornitori del gestionale PromoApp
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AdminFinanceSupplier" }
+    post:
+      operationId: createAdminFinanceSupplier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceSupplierInput" }
+      responses:
+        "201":
+          description: Fornitore registrato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminFinanceSupplier" }
+        "409": { description: Fornitore già presente }
+  /admin/finance/suppliers/{id}:
+    patch:
+      operationId: updateAdminFinanceSupplier
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceSupplierUpdate" }
+      responses:
+        "200":
+          description: Fornitore aggiornato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminFinanceSupplier" }
+        "404": { description: Fornitore non trovato }
+  /admin/finance/projects:
+    post:
+      operationId: createAdminFinanceProject
+      summary: Registra un nuovo lavoro
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceProjectInput" }
+      responses:
+        "201":
+          description: Lavoro registrato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminFinanceProject" }
+        "400": { description: Dati non validi }
+        "404": { description: Cliente non trovato }
+  /admin/finance/projects/{id}:
+    patch:
+      operationId: updateAdminFinanceProject
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceProjectUpdate" }
+      responses:
+        "200":
+          description: Lavoro aggiornato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminFinanceProject" }
+        "400": { description: Dati non validi }
+        "404": { description: Lavoro non trovato }
+  /admin/finance/entries:
+    post:
+      operationId: createAdminFinanceEntry
+      summary: Registra una scadenza, un incasso o una spesa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceEntryInput" }
+      responses:
+        "201":
+          description: Movimento registrato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminFinanceEntry" }
+        "400": { description: Dati non validi }
+        "404": { description: Lavoro non trovato }
+  /admin/finance/entries/{id}:
+    patch:
+      operationId: updateAdminFinanceEntry
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinanceEntryUpdate" }
+      responses:
+        "200":
+          description: Movimento aggiornato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminFinanceEntry" }
+        "400": { description: Dati non validi }
+        "404": { description: Movimento non trovato }
+    delete:
+      operationId: deleteAdminFinanceEntry
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Movimento non pagato eliminato }
+        "404": { description: Movimento non trovato o già pagato }
+  /admin/finance/entries/{id}/paid:
+    post:
+      operationId: markAdminFinanceEntryPaid
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Movimento segnato come pagato o incassato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminFinanceEntry" }
+        "404": { description: Movimento non trovato }
   /visits:
     post:
       operationId: recordSiteVisit
@@ -161,6 +792,26 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ContactResponse"
+  /controlli:
+    post:
+      operationId: submitSiteControlRequest
+      tags: [contacts]
+      summary: Richiede un controllo gratuito del sito
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SiteControlRequestInput" }
+      responses:
+        "201":
+          description: Richiesta ricevuta
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SiteControlRequestReceipt" }
+        "400": { description: Dati non validi o autorizzazione mancante }
+        "403": { description: Origine non autorizzata }
+        "429": { description: Limite richieste raggiunto }
+        "503": { description: Salvataggio temporaneamente non disponibile }
   /marketing-config:
     get:
       operationId: getTrackingConfig
@@ -279,6 +930,917 @@ components:
         trackingStartedAt: { type: ["string", "null"], format: date-time }
         daily: { type: array, items: { $ref: "#/components/schemas/VisitDay" } }
         pages: { type: array, items: { $ref: "#/components/schemas/VisitedPage" } }
+    FinanceTransactionPreviewInput:
+      type: object
+      required: [rows]
+      properties:
+        rows: { type: array, minItems: 1, maxItems: 500, items: { $ref: "#/components/schemas/FinanceTransactionRow" } }
+    FinanceTransactionRow:
+      type: object
+      required: [reference, date, supplier, description, originalCents, euroCents, currency]
+      properties:
+        reference: { type: string, maxLength: 200 }
+        date: { type: ["string", "null"], maxLength: 30 }
+        supplier: { type: string, maxLength: 160 }
+        description: { type: string, maxLength: 240 }
+        originalCents: { type: ["integer", "null"], minimum: 1, maximum: 2147483647, multipleOf: 1 }
+        euroCents: { type: ["integer", "null"], minimum: 1, maximum: 2147483647, multipleOf: 1 }
+        currency: { type: string, enum: [EUR, USD] }
+    FinanceDocumentInput:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        size: { type: integer, minimum: 1, maximum: 10485760, multipleOf: 1 }
+        contentType: { type: string, enum: [application/pdf, image/jpeg, image/png, image/webp, text/csv] }
+    FinanceDocumentUpload:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL: { type: string }
+        objectPath: { type: string }
+    FinanceIssuerSettings:
+      type: object
+      required: [taxId, address, postalCode, city, province, email, pec, sdiCode]
+      properties:
+        taxId: { type: string, maxLength: 40 }
+        address: { type: string, maxLength: 240 }
+        postalCode: { type: string, maxLength: 16 }
+        city: { type: string, maxLength: 120 }
+        province: { type: string, maxLength: 8 }
+        email: { type: string, maxLength: 254 }
+        pec: { type: string, maxLength: 254 }
+        sdiCode: { type: string, maxLength: 16 }
+    FinanceTaxRegime:
+      type: object
+      required: [id, name, regimeType, documentType, effectiveFrom, effectiveUntil, vatRateBps, withholdingRateBps, notes]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 80 }
+        name: { type: string, minLength: 1, maxLength: 120 }
+        regimeType: { type: string, enum: [withholding, vat] }
+        documentType: { type: string, enum: [receipt, invoice] }
+        effectiveFrom: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        effectiveUntil: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        vatRateBps: { type: ["integer", "null"], minimum: 0, maximum: 10000, multipleOf: 1 }
+        withholdingRateBps: { type: ["integer", "null"], minimum: 0, maximum: 10000, multipleOf: 1 }
+        notes: { type: string, maxLength: 1000 }
+    FinanceDocumentPrefixes:
+      type: object
+      required: [receipt, invoice]
+      properties:
+        receipt: { type: string, minLength: 1, maxLength: 24, pattern: "^[A-Z0-9-]+$" }
+        invoice: { type: string, minLength: 1, maxLength: 24, pattern: "^[A-Z0-9-]+$" }
+    FinanceSettings:
+      type: object
+      required: [issuer, prefixes, regimes]
+      properties:
+        issuer: { $ref: "#/components/schemas/FinanceIssuerSettings" }
+        prefixes: { $ref: "#/components/schemas/FinanceDocumentPrefixes" }
+        regimes: { type: array, minItems: 1, maxItems: 20, items: { $ref: "#/components/schemas/FinanceTaxRegime" } }
+    FinanceSettingsInput:
+      type: object
+      required: [issuer, prefixes, regimes]
+      properties:
+        issuer: { $ref: "#/components/schemas/FinanceIssuerSettings" }
+        prefixes: { $ref: "#/components/schemas/FinanceDocumentPrefixes" }
+        regimes: { type: array, minItems: 1, maxItems: 20, items: { $ref: "#/components/schemas/FinanceTaxRegime" } }
+    FinanceFiscalDocument:
+      type: object
+      required: [id, clientId, clientName, projectId, projectName, obligationId, documentType, fiscalYear, number, issuedOn, status, grossAmountCents, vatRateBps, vatAmountCents, withholdingRateBps, withholdingAmountCents, netAmountCents, dueDate, description, createdAt, regimeName]
+      properties:
+        id: { type: string, format: uuid }
+        clientId: { type: string, format: uuid }
+        clientName: { type: string }
+        projectId: { type: ["string", "null"], format: uuid }
+        projectName: { type: ["string", "null"] }
+        obligationId: { type: ["string", "null"], format: uuid }
+        documentType: { type: string, enum: [receipt, invoice] }
+        fiscalYear: { type: integer, minimum: 2000, maximum: 9999, multipleOf: 1 }
+        number: { type: string }
+        issuedOn: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        status: { type: string, enum: [issued, paid, void] }
+        grossAmountCents: { type: integer, minimum: 1, maximum: 2147483647, multipleOf: 1 }
+        vatRateBps: { type: ["integer", "null"], minimum: 0, maximum: 10000, multipleOf: 1 }
+        vatAmountCents: { type: integer, minimum: 0, maximum: 2147483647, multipleOf: 1 }
+        withholdingRateBps: { type: ["integer", "null"], minimum: 0, maximum: 10000, multipleOf: 1 }
+        withholdingAmountCents: { type: integer, minimum: 0, maximum: 2147483647, multipleOf: 1 }
+        netAmountCents: { type: integer, minimum: 1, maximum: 2147483647, multipleOf: 1 }
+        dueDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        description: { type: string }
+        createdAt: { type: string, format: date-time }
+        regimeName: { type: string }
+    FinanceFiscalDocumentsResponse:
+      type: object
+      required: [documents]
+      properties:
+        documents: { type: array, items: { $ref: "#/components/schemas/FinanceFiscalDocument" } }
+    FinanceReportTotals:
+      type: object
+      required: [receivedCents, spentCents, periodBalanceCents, cashBalanceCents, soldCents, withholdingCreditCents, vatCents]
+      properties:
+        receivedCents: { type: integer, minimum: 0, multipleOf: 1 }
+        spentCents: { type: integer, minimum: 0, multipleOf: 1 }
+        periodBalanceCents: { type: integer, multipleOf: 1 }
+        cashBalanceCents: { type: integer, multipleOf: 1 }
+        soldCents: { type: integer, minimum: 0, multipleOf: 1 }
+        withholdingCreditCents: { type: integer, minimum: 0, multipleOf: 1 }
+        vatCents: { type: integer, minimum: 0, multipleOf: 1 }
+    FinanceClientReport:
+      type: object
+      required: [clientId, clientName, soldCents, receivedCents, receivableCents, directCostsCents, marginCents]
+      properties:
+        clientId: { type: string, format: uuid }
+        clientName: { type: string }
+        soldCents: { type: integer, minimum: 0, multipleOf: 1 }
+        receivedCents: { type: integer, minimum: 0, multipleOf: 1 }
+        receivableCents: { type: integer, minimum: 0, multipleOf: 1 }
+        directCostsCents: { type: integer, minimum: 0, multipleOf: 1 }
+        marginCents: { type: integer, multipleOf: 1 }
+    FinanceExpenseBreakdown:
+      type: object
+      required: [key, label, amountCents]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        amountCents: { type: integer, minimum: 0, multipleOf: 1 }
+    FinanceReportsResponse:
+      type: object
+      required: [periodType, period, startDate, endDate, totals, clients, expensesByCategory, expensesBySupplier]
+      properties:
+        periodType: { type: string, enum: [month, year] }
+        period: { type: string }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        totals: { $ref: "#/components/schemas/FinanceReportTotals" }
+        clients: { type: array, items: { $ref: "#/components/schemas/FinanceClientReport" } }
+        expensesByCategory: { type: array, items: { $ref: "#/components/schemas/FinanceExpenseBreakdown" } }
+        expensesBySupplier: { type: array, items: { $ref: "#/components/schemas/FinanceExpenseBreakdown" } }
+    FinanceIntegrityIssue:
+      type: object
+      required: [id, category, severity, title, detail, entityType, entityId, clientName, projectName, date, amountCents]
+      properties:
+        id: { type: string }
+        category: { type: string, enum: [income_without_allocation, legacy_paid_without_movement, delivered_open_balance, overdue_recurring, historical_unreconciled, missing_client_fiscal_data, confirmed_project_missing_date] }
+        severity: { type: string, enum: [high, medium, low] }
+        title: { type: string }
+        detail: { type: string }
+        entityType: { type: string, enum: [movement, legacy_entry, project, obligation, fiscal_document] }
+        entityId: { type: string, format: uuid }
+        clientName: { type: ["string", "null"] }
+        projectName: { type: ["string", "null"] }
+        date: { type: ["string", "null"], format: date }
+        amountCents: { type: ["integer", "null"], minimum: 0, multipleOf: 1 }
+    FinanceIntegrityResponse:
+      type: object
+      required: [totalIssues, highCount, mediumCount, lowCount, items]
+      properties:
+        totalIssues: { type: integer, minimum: 0, multipleOf: 1 }
+        highCount: { type: integer, minimum: 0, multipleOf: 1 }
+        mediumCount: { type: integer, minimum: 0, multipleOf: 1 }
+        lowCount: { type: integer, minimum: 0, multipleOf: 1 }
+        items: { type: array, items: { $ref: "#/components/schemas/FinanceIntegrityIssue" } }
+    FinanceFiscalDocumentInput:
+      type: object
+      required: [clientId, issuedOn, description, grossAmountCents]
+      properties:
+        clientId: { type: string, format: uuid }
+        projectId: { type: ["string", "null"], format: uuid }
+        obligationId: { type: ["string", "null"], format: uuid }
+        issuedOn: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        dueDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        description: { type: string, minLength: 1, maxLength: 500 }
+        grossAmountCents: { type: integer, minimum: 1, maximum: 2147483647, multipleOf: 1 }
+        notes: { type: string, maxLength: 2000 }
+    FinanceFiscalDocumentVoidInput:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 3, maxLength: 500 }
+    FinanceRecurringGenerationInput:
+      type: object
+      required: [dueDate]
+      properties:
+        dueDate: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+    FinanceRecurringInput:
+      type: object
+      required: [direction, category, description, amountCents, state, intervalMonths]
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: ["string", "null"], format: uuid }
+        clientId: { type: ["string", "null"], format: uuid }
+        direction: { type: string, enum: [income, expense] }
+        category: { type: string, maxLength: 60 }
+        description: { type: string, minLength: 1, maxLength: 240 }
+        amountCents: { type: integer, minimum: 1, maximum: 2147483647, multipleOf: 1 }
+        startDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        nextDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        endDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        intervalMonths: { type: integer, minimum: 1, maximum: 12, multipleOf: 1 }
+        state: { type: string, enum: [active, potential, suspended] }
+    FinanceDevelopmentTransferClient:
+      type: object
+      required: [id, identityKey, name, companyName, email, phone, notes, details, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        identityKey: { type: string, minLength: 1, maxLength: 500 }
+        name: { type: string, minLength: 1, maxLength: 160 }
+        companyName: { type: ["string", "null"], maxLength: 160 }
+        email: { type: ["string", "null"], maxLength: 254 }
+        phone: { type: ["string", "null"], maxLength: 60 }
+        notes: { type: string, maxLength: 4000 }
+        details: { type: object, additionalProperties: true }
+        createdAt: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}T" }
+    FinanceDevelopmentTransferProject:
+      type: object
+      required: [id, clientId, clientName, name, totalAmountCents, paymentType, depositAmountCents, installmentCount, notes, active, details, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        clientId: { type: string, format: uuid }
+        clientName: { type: string, maxLength: 160 }
+        name: { type: string, minLength: 1, maxLength: 160 }
+        totalAmountCents: { type: integer, minimum: 0, maximum: 2147483647, multipleOf: 1 }
+        paymentType: { type: string, enum: [single, advance, installments] }
+        depositAmountCents: { type: ["integer", "null"], minimum: 0, maximum: 2147483647, multipleOf: 1 }
+        installmentCount: { type: ["integer", "null"], minimum: 2, maximum: 60, multipleOf: 1 }
+        notes: { type: string, maxLength: 4000 }
+        active: { type: boolean }
+        details: { type: object, additionalProperties: true }
+        createdAt: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}T" }
+    FinanceDevelopmentTransferRecurring:
+      type: object
+      required: [id, projectId, clientId, direction, category, description, amountCents, startDate, nextDate, intervalMonths, anchorDay, state, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: ["string", "null"], format: uuid }
+        clientId: { type: ["string", "null"], format: uuid }
+        direction: { type: string, enum: [income, expense] }
+        category: { type: string, maxLength: 60 }
+        description: { type: string, minLength: 1, maxLength: 240 }
+        amountCents: { type: integer, minimum: 1, maximum: 2147483647, multipleOf: 1 }
+        startDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        nextDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        intervalMonths: { type: integer, minimum: 1, maximum: 12, multipleOf: 1 }
+        anchorDay: { type: ["integer", "null"], minimum: 1, maximum: 31, multipleOf: 1 }
+        state: { type: string, enum: [active, potential, suspended] }
+        createdAt: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}T" }
+    FinanceDevelopmentTransferSupplier:
+      type: object
+      required: [id, name, category, email, website, notes, active, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 160 }
+        category: { type: string, enum: [advertising, hosting, software, domains, professional, administration, equipment, other] }
+        email: { type: ["string", "null"], maxLength: 254 }
+        website: { type: ["string", "null"], maxLength: 2048 }
+        notes: { type: string, maxLength: 4000 }
+        active: { type: boolean }
+        createdAt: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}T" }
+    FinanceDevelopmentTransferInput:
+      type: object
+      required: [transferId, sourceEnvironment, clients, projects, recurring, suppliers]
+      properties:
+        transferId: { type: string, enum: [promoapp-dev-finance-2026-11] }
+        sourceEnvironment: { type: string, enum: [development] }
+        clients: { type: array, maxItems: 1000, items: { $ref: "#/components/schemas/FinanceDevelopmentTransferClient" } }
+        projects: { type: array, maxItems: 5000, items: { $ref: "#/components/schemas/FinanceDevelopmentTransferProject" } }
+        recurring: { type: array, maxItems: 5000, items: { $ref: "#/components/schemas/FinanceDevelopmentTransferRecurring" } }
+        suppliers: { type: array, maxItems: 1000, items: { $ref: "#/components/schemas/FinanceDevelopmentTransferSupplier" } }
+    FinanceDevelopmentTransferResult:
+      type: object
+      required: [imported, entries]
+      properties:
+        imported:
+          type: object
+          required: [clients, projects, recurring, suppliers]
+          properties:
+            clients: { type: integer }
+            projects: { type: integer }
+            recurring: { type: integer }
+            suppliers: { type: integer }
+        entries: { type: integer, enum: [0] }
+    FinanceHistory:
+      type: object
+      required: [id, entityType, entityId, actor, reason, createdAt]
+      properties:
+        id: { type: string }
+        entityType: { type: string }
+        entityId: { type: string }
+        actor: { type: string }
+        reason: { type: string }
+        before: { type: ["object", "null"], additionalProperties: true }
+        after: { type: ["object", "null"], additionalProperties: true }
+        createdAt: { type: string, format: date-time }
+    FinanceLegacyProject:
+      type: object
+      required: [id, name, clientId, advanceEuro, items]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        clientId: { type: ["string", "null"] }
+        advanceEuro: { type: integer }
+        items: { type: array, items: { $ref: "#/components/schemas/FinanceLegacyItem" } }
+    FinanceLegacyItem:
+      type: object
+      properties:
+        description: { type: string }
+        euro: { type: ["integer", "null"] }
+    FinanceLegacyPayment:
+      type: object
+      required: [id, name, description, amountCents, state, paidAt, linked]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        amountCents: { type: integer }
+        state: { type: string }
+        paidAt: { type: ["string", "null"], format: date-time }
+        linked: { type: boolean }
+    FinanceSource:
+      type: object
+      required: [id, name, kind]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        kind: { type: string, enum: [lead, request] }
+    FinanceWorkspace:
+      type: object
+      required: [recurring, history, suppliers, warnings]
+      properties:
+        recurring: { type: array, items: { $ref: "#/components/schemas/FinanceRecurringInput" } }
+        history: { type: array, items: { $ref: "#/components/schemas/FinanceHistory" } }
+        suppliers: { type: array, items: { $ref: "#/components/schemas/AdminFinanceSupplier" } }
+        warnings: { type: array, items: { type: string } }
+    FinanceReminder:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string }
+    FinanceQuoteItem:
+      type: object
+      required: [id, position, description, quantity, unitPriceCents, totalCents]
+      properties:
+        id: { type: string, format: uuid }
+        position: { type: integer, minimum: 0, multipleOf: 1 }
+        description: { type: string }
+        quantity: { type: number, minimum: 0.001, maximum: 100000 }
+        unitPriceCents: { type: integer, minimum: 0, maximum: 2147483647, multipleOf: 1 }
+        totalCents: { type: integer, minimum: 0, maximum: 2147483647, multipleOf: 1 }
+    FinanceQuote:
+      type: object
+      required: [id, clientId, clientName, companyName, clientEmail, clientPhone, clientTaxId, clientAddress, number, issuedOn, validUntil, status, totalAmountCents, notes, items, projectId, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        clientId: { type: string, format: uuid }
+        clientName: { type: string }
+        companyName: { type: ["string", "null"] }
+        clientEmail: { type: ["string", "null"] }
+        clientPhone: { type: ["string", "null"] }
+        clientTaxId: { type: ["string", "null"] }
+        clientAddress: { type: ["string", "null"] }
+        number: { type: string }
+        issuedOn: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        validUntil: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        status: { type: string, enum: [draft, sent, accepted, rejected, expired] }
+        totalAmountCents: { type: integer, minimum: 0, multipleOf: 1 }
+        notes: { type: string }
+        items: { type: array, items: { $ref: "#/components/schemas/FinanceQuoteItem" } }
+        projectId: { type: ["string", "null"], format: uuid }
+        createdAt: { type: string, format: date-time }
+    FinanceQuotesResponse:
+      type: object
+      required: [quotes]
+      properties:
+        quotes: { type: array, items: { $ref: "#/components/schemas/FinanceQuote" } }
+    FinanceQuoteLineInput:
+      type: object
+      required: [description, quantity, unitPriceCents]
+      properties:
+        description: { type: string, minLength: 1, maxLength: 240 }
+        quantity: { type: number, minimum: 0.001, maximum: 100000 }
+        unitPriceCents: { type: integer, minimum: 0, maximum: 2147483647, multipleOf: 1 }
+    FinanceQuoteInput:
+      type: object
+      required: [clientId, issuedOn, items]
+      properties:
+        clientId: { type: string, format: uuid }
+        issuedOn: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        validUntil: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        notes: { type: string, maxLength: 4000 }
+        items: { type: array, minItems: 1, maxItems: 60, items: { $ref: "#/components/schemas/FinanceQuoteLineInput" } }
+    FinanceQuoteUpdate:
+      type: object
+      properties:
+        clientId: { type: string, format: uuid }
+        validUntil: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        notes: { type: string, maxLength: 4000 }
+        items: { type: array, minItems: 1, maxItems: 60, items: { $ref: "#/components/schemas/FinanceQuoteLineInput" } }
+    FinanceQuoteStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [draft, sent, rejected] }
+    FinancePlannedInstallment:
+      type: object
+      required: [description, amountCents, dueDate]
+      properties:
+        description: { type: string, minLength: 1, maxLength: 160 }
+        amountCents: { type: integer, minimum: 1, maximum: 2147483647, multipleOf: 1 }
+        dueDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+    FinanceQuoteRecurringInput:
+      type: object
+      required: [description, amountCents, intervalMonths, startDate, nextDate, endDate]
+      properties:
+        description: { type: string, minLength: 1, maxLength: 240 }
+        amountCents: { type: integer, minimum: 1, maximum: 2147483647, multipleOf: 1 }
+        intervalMonths: { type: integer, enum: [1, 3, 6, 12] }
+        startDate: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        nextDate: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        endDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+    FinanceQuoteConversionInput:
+      type: object
+      required: [projectName, workType, paymentType, depositAmountCents, installmentCount, startDate, deliveryDate, status, notes, installments]
+      properties:
+        projectName: { type: string, minLength: 1, maxLength: 160 }
+        workType: { type: string, enum: [website, web_app, management, ecommerce, ads, seo, other] }
+        paymentType: { type: string, enum: [single, advance, installments] }
+        depositAmountCents: { type: ["integer", "null"], minimum: 1, maximum: 2147483647, multipleOf: 1 }
+        installmentCount: { type: ["integer", "null"], minimum: 2, maximum: 60, multipleOf: 1 }
+        startDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        deliveryDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        status: { type: string, enum: [waiting_deposit, in_progress, in_review, delivered, closed, cancelled] }
+        notes: { type: string, maxLength: 4000 }
+        installments: { type: array, maxItems: 60, items: { $ref: "#/components/schemas/FinancePlannedInstallment" } }
+        recurring: { $ref: "#/components/schemas/FinanceQuoteRecurringInput" }
+    FinanceQuoteConversionResponse:
+      type: object
+      required: [projectId, quoteId, createdInstallments, recurringId]
+      properties:
+        projectId: { type: string, format: uuid }
+        quoteId: { type: string, format: uuid }
+        createdInstallments: { type: integer, minimum: 1, maximum: 60, multipleOf: 1 }
+        recurringId: { type: ["string", "null"], format: uuid }
+    FinanceScheduleItem:
+      type: object
+      required: [id, sourceType, dueDate, title, clientName, amountCents, status, notes]
+      properties:
+        id: { type: string }
+        sourceType: { type: string, enum: [installment, expense, recurring, delivery, manual] }
+        dueDate: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        title: { type: string }
+        clientName: { type: ["string", "null"] }
+        amountCents: { type: ["integer", "null"], minimum: 0, maximum: 2147483647, multipleOf: 1 }
+        status: { type: string, enum: [open, partial, paid, planned, overdue, completed] }
+        notes: { type: string }
+    FinanceScheduleResponse:
+      type: object
+      required: [month, items]
+      properties:
+        month: { type: string, pattern: "^\\d{4}-(0[1-9]|1[0-2])$" }
+        items: { type: array, items: { $ref: "#/components/schemas/FinanceScheduleItem" } }
+    FinanceManualReminderInput:
+      type: object
+      required: [title, dueDate]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 240 }
+        dueDate: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        clientId: { type: ["string", "null"], format: uuid }
+        projectId: { type: ["string", "null"], format: uuid }
+        notes: { type: string, maxLength: 2000 }
+    FinanceManualReminderUpdate:
+      type: object
+      properties:
+        dueDate: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        completed: { type: boolean }
+    FinanceManualReminder:
+      type: object
+      required: [id, title, dueDate, clientId, clientName, projectId, notes, completed, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        dueDate: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        clientId: { type: ["string", "null"], format: uuid }
+        clientName: { type: ["string", "null"] }
+        projectId: { type: ["string", "null"], format: uuid }
+        notes: { type: string }
+        completed: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    FinanceImportRow:
+      type: object
+      required: [key, name, action, aliases, anomalies]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        action: { type: string, enum: [create, update, unchanged, review] }
+        matchedClientId: { type: ["string", "null"] }
+        aliases: { type: array, items: { type: string } }
+        anomalies: { type: array, items: { type: string } }
+        proposed: { type: object, additionalProperties: true }
+    FinanceImportPreview:
+      type: object
+      required: [blocked, rows, warnings]
+      properties:
+        blocked: { type: boolean }
+        rows: { type: array, items: { $ref: "#/components/schemas/FinanceImportRow" } }
+        warnings: { type: array, items: { type: string } }
+    FinanceClientDetails:
+      type: object
+      properties:
+        aliases: { type: array, maxItems: 30, items: { type: string, maxLength: 160 } }
+        acquisitionSource: { type: string, maxLength: 160 }
+        acquisitionDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+    FinanceSupplierInput:
+      type: object
+      required: [name, category]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 160 }
+        category: { type: string, enum: [advertising, hosting, software, domains, professional, administration, equipment, other] }
+        taxId: { type: ["string", "null"], maxLength: 40 }
+        address: { type: ["string", "null"], maxLength: 240 }
+        email: { type: ["string", "null"], format: email, maxLength: 254 }
+        website: { type: ["string", "null"], maxLength: 2048 }
+        notes: { type: string, maxLength: 4000 }
+    FinanceSupplierUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 160 }
+        category: { type: string, enum: [advertising, hosting, software, domains, professional, administration, equipment, other] }
+        taxId: { type: ["string", "null"], maxLength: 40 }
+        address: { type: ["string", "null"], maxLength: 240 }
+        email: { type: ["string", "null"], format: email, maxLength: 254 }
+        website: { type: ["string", "null"], maxLength: 2048 }
+        notes: { type: string, maxLength: 4000 }
+        active: { type: boolean }
+    AdminFinanceSupplier:
+      type: object
+      required: [id, name, category, taxId, address, email, website, notes, active, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        category: { type: string, enum: [advertising, hosting, software, domains, professional, administration, equipment, other] }
+        taxId: { type: ["string", "null"] }
+        address: { type: ["string", "null"] }
+        email: { type: ["string", "null"], format: email }
+        website: { type: ["string", "null"] }
+        notes: { type: string }
+        active: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    FinanceProjectDetails:
+      type: object
+      properties:
+        commercialState: { type: string, enum: [contact, demo, quote, confirmed] }
+        operationalState: { type: string, enum: [not_started, working, delivered] }
+        agreementConfirmed: { type: boolean }
+        amountKnown: { type: boolean }
+        creditReview: { type: boolean }
+        confirmedDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        service: { type: string, maxLength: 160 }
+        extraCents: { type: integer, minimum: 0, maximum: 2147483647, multipleOf: 1 }
+        reportedReceivedCents: { type: ["integer", "null"], minimum: 0, maximum: 2147483647, multipleOf: 1 }
+        confirmedResidualCents: { type: ["integer", "null"], minimum: 0, maximum: 2147483647, multipleOf: 1 }
+        reconciliationNotes: { type: string, maxLength: 4000 }
+    FinanceEntryDetails:
+      type: object
+      properties:
+        supplier: { type: string, maxLength: 160 }
+        currency: { type: string, enum: [EUR, USD] }
+        originalCents: { type: ["integer", "null"], minimum: 1, maximum: 2147483647, multipleOf: 1 }
+        exchangeRate: { type: ["number", "null"], exclusiveMinimum: 0, maximum: 1000 }
+        amountConfirmed: { type: boolean }
+        reconciliation: { type: string, enum: [unverified, reconciled, reported] }
+        method: { type: string, maxLength: 100 }
+        notes: { type: string, maxLength: 4000 }
+        classification: { type: string, enum: [commercial, prototype, research_review, hosting, maintenance, training, other] }
+        documentPath: { type: ["string", "null"], maxLength: 500 }
+        installment: { type: string, maxLength: 100 }
+        externalReference: { type: string, maxLength: 200 }
+        acquisitionCost: { type: boolean }
+        paidDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        clientId: { type: ["string", "null"], format: uuid }
+        supplierId: { type: ["string", "null"], format: uuid }
+        recurringId: { type: ["string", "null"], format: uuid }
+        cancelled: { type: boolean }
+    AdminFinanceProject:
+      type: object
+      required: [id, clientId, clientName, name, totalAmountCents, paymentType, depositAmountCents, installmentCount, workType, status, startDate, deliveryDate, serviceDescription, technicalReferences, notes, active, createdAt, receivedCents, outstandingCents]
+      properties:
+        id: { type: string, format: uuid }
+        clientId: { type: ["string", "null"], format: uuid }
+        clientName: { type: string }
+        name: { type: string }
+        totalAmountCents: { type: integer, minimum: 0, maximum: 2147483647, multipleOf: 1 }
+        paymentType: { type: string, enum: [single, advance, installments] }
+        depositAmountCents: { type: ["integer", "null"], minimum: 0, maximum: 2147483647, multipleOf: 1 }
+        installmentCount: { type: ["integer", "null"], minimum: 2, maximum: 60, multipleOf: 1 }
+        workType: { type: ["string", "null"], enum: [website, web_app, management, ecommerce, ads, seo, other, null] }
+        status: { type: ["string", "null"], enum: [waiting_deposit, in_progress, in_review, delivered, closed, cancelled, null] }
+        startDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        deliveryDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        serviceDescription: { type: ["string", "null"], maxLength: 2000 }
+        technicalReferences: { type: object, additionalProperties: true }
+        notes: { type: string }
+        active: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        receivedCents: { type: integer, minimum: 0, multipleOf: 1 }
+        outstandingCents: { type: integer, minimum: 0, multipleOf: 1 }
+        details: { $ref: "#/components/schemas/FinanceProjectDetails" }
+    AdminFinanceEntry:
+      type: object
+      required: [id, projectId, projectName, clientName, direction, category, description, amountCents, dueDate, paidAt, repeatMonthly, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: ["string", "null"], format: uuid }
+        projectName: { type: ["string", "null"] }
+        clientName: { type: ["string", "null"] }
+        direction: { type: string, enum: [income, expense] }
+        category: { type: string, enum: [deposit, balance, installment, monthly_fee, facebook, google, replit, canva, hosting, domains, software, administration, accountant, consulting, equipment, research, other] }
+        description: { type: string }
+        amountCents: { type: integer, minimum: 1, maximum: 2147483647, multipleOf: 1 }
+        dueDate: { type: string, format: date }
+        paidAt: { type: ["string", "null"], format: date-time }
+        repeatMonthly: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        details: { $ref: "#/components/schemas/FinanceEntryDetails" }
+    AdminFinanceSummary:
+      type: object
+      required: [month, receivedCents, expensesCents, balanceCents, outstandingCents, overdueIncomeCents, unpaidExpensesCents]
+      properties:
+        month: { type: string, pattern: "^\\d{4}-(0[1-9]|1[0-2])$" }
+        receivedCents: { type: integer, multipleOf: 1 }
+        expensesCents: { type: integer, multipleOf: 1 }
+        balanceCents: { type: integer, multipleOf: 1 }
+        outstandingCents: { type: integer, multipleOf: 1 }
+        overdueIncomeCents: { type: integer, multipleOf: 1 }
+        unpaidExpensesCents: { type: integer, multipleOf: 1 }
+    AdminFinanceData:
+      type: object
+      required: [summary, clients, projects, entries]
+      properties:
+        summary: { $ref: "#/components/schemas/AdminFinanceSummary" }
+        clients: { type: array, items: { $ref: "#/components/schemas/AdminFinanceClient" } }
+        projects: { type: array, items: { $ref: "#/components/schemas/AdminFinanceProject" } }
+        entries: { type: array, items: { $ref: "#/components/schemas/AdminFinanceEntry" } }
+    FinanceLedgerData:
+      type: object
+      required: [summary, accounts, obligations, movements, historicalCandidates, clientBalances]
+      properties:
+        summary: { $ref: "#/components/schemas/FinanceLedgerSummary" }
+        accounts: { type: array, items: { $ref: "#/components/schemas/FinanceAccount" } }
+        obligations: { type: array, items: { $ref: "#/components/schemas/FinanceLedgerObligation" } }
+        movements: { type: array, items: { $ref: "#/components/schemas/FinanceLedgerMovement" } }
+        historicalCandidates: { type: array, items: { $ref: "#/components/schemas/FinanceHistoricalCandidate" } }
+        clientBalances: { type: array, items: { $ref: "#/components/schemas/FinanceClientBalance" } }
+    FinanceLedgerSummary:
+      type: object
+      required: [month, soldCents, receivedCents, spentCents, openingBalancesCents, cashBalanceCents, receivableCents, overdueCents, managedMarginCents, monthSoldCents, monthReceivedCents, monthSpentCents, monthCashFlowCents]
+      properties:
+        month: { type: string, pattern: "^\\d{4}-(0[1-9]|1[0-2])$" }
+        soldCents: { type: integer, minimum: 0, multipleOf: 1 }
+        receivedCents: { type: integer, minimum: 0, multipleOf: 1 }
+        spentCents: { type: integer, minimum: 0, multipleOf: 1 }
+        openingBalancesCents: { type: integer, multipleOf: 1 }
+        cashBalanceCents: { type: integer, multipleOf: 1 }
+        receivableCents: { type: integer, minimum: 0, multipleOf: 1 }
+        overdueCents: { type: integer, minimum: 0, multipleOf: 1 }
+        managedMarginCents: { type: integer, multipleOf: 1 }
+        monthSoldCents: { type: integer, minimum: 0, multipleOf: 1 }
+        monthReceivedCents: { type: integer, minimum: 0, multipleOf: 1 }
+        monthSpentCents: { type: integer, minimum: 0, multipleOf: 1 }
+        monthCashFlowCents: { type: integer, multipleOf: 1 }
+    FinanceAccount:
+      type: object
+      required: [id, name, accountType, openingBalanceCents, openingBalanceDate, active]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        accountType: { type: string, enum: [bank, paypal, cash, other] }
+        openingBalanceCents: { type: integer, multipleOf: 1 }
+        openingBalanceDate: { type: ["string", "null"], format: date }
+        active: { type: boolean }
+    FinanceAccountInput:
+      type: object
+      required: [name, accountType, openingBalanceCents]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        accountType: { type: string, enum: [bank, paypal, cash, other] }
+        openingBalanceCents: { type: integer, minimum: -2147483647, maximum: 2147483647, multipleOf: 1 }
+        openingBalanceDate: { type: ["string", "null"], format: date }
+        notes: { type: string, maxLength: 2000 }
+    FinanceLedgerObligation:
+      type: object
+      required: [id, direction, category, description, amountCents, dueDate, clientId, clientName, projectId, projectName, supplierId, sourceType, sourceId, allocatedCents, remainingCents, overdue]
+      properties:
+        id: { type: string, format: uuid }
+        direction: { type: string, enum: [income, expense] }
+        category: { type: string }
+        description: { type: string }
+        amountCents: { type: integer, minimum: 1, multipleOf: 1 }
+        dueDate: { type: ["string", "null"], format: date }
+        clientId: { type: ["string", "null"], format: uuid }
+        clientName: { type: ["string", "null"] }
+        projectId: { type: ["string", "null"], format: uuid }
+        projectName: { type: ["string", "null"] }
+        supplierId: { type: ["string", "null"], format: uuid }
+        sourceType: { type: string }
+        sourceId: { type: ["string", "null"] }
+        allocatedCents: { type: integer, minimum: 0, multipleOf: 1 }
+        remainingCents: { type: integer, minimum: 0, multipleOf: 1 }
+        overdue: { type: boolean }
+    FinanceObligationInput:
+      type: object
+      required: [direction, category, description, amountCents]
+      properties:
+        direction: { type: string, enum: [income, expense] }
+        category: { type: string, minLength: 1, maxLength: 60 }
+        description: { type: string, minLength: 1, maxLength: 240 }
+        amountCents: { type: integer, minimum: 1, maximum: 2147483647, multipleOf: 1 }
+        dueDate: { type: ["string", "null"], format: date }
+        clientId: { type: ["string", "null"], format: uuid }
+        projectId: { type: ["string", "null"], format: uuid }
+        supplierId: { type: ["string", "null"], format: uuid }
+    FinanceMovementAllocationInput:
+      type: object
+      required: [obligationId, amountCents]
+      properties:
+        obligationId: { type: string, format: uuid }
+        amountCents: { type: integer, minimum: 1, maximum: 2147483647, multipleOf: 1 }
+    FinanceLedgerMovementAllocation:
+      type: object
+      required: [obligationId, description, dueDate, amountCents]
+      properties:
+        obligationId: { type: string, format: uuid }
+        description: { type: string }
+        dueDate: { type: ["string", "null"], format: date }
+        amountCents: { type: integer, minimum: 1, multipleOf: 1 }
+    FinanceLedgerMovement:
+      type: object
+      required: [id, movementDate, direction, amountCents, accountId, accountName, paymentMethod, historical, note, allocations]
+      properties:
+        id: { type: string, format: uuid }
+        movementDate: { type: string, format: date }
+        direction: { type: string, enum: [income, expense] }
+        amountCents: { type: integer, minimum: 1, multipleOf: 1 }
+        accountId: { type: ["string", "null"], format: uuid }
+        accountName: { type: ["string", "null"] }
+        paymentMethod: { type: ["string", "null"] }
+        historical: { type: boolean }
+        note: { type: string }
+        allocations: { type: array, items: { $ref: "#/components/schemas/FinanceLedgerMovementAllocation" } }
+    FinanceMovementInput:
+      type: object
+      required: [movementDate, direction, amountCents, accountId, allocations]
+      properties:
+        movementDate: { type: string, format: date }
+        direction: { type: string, enum: [income, expense] }
+        amountCents: { type: integer, minimum: 1, maximum: 2147483647, multipleOf: 1 }
+        accountId: { type: string, format: uuid }
+        clientId: { type: ["string", "null"], format: uuid }
+        projectId: { type: ["string", "null"], format: uuid }
+        category: { type: string, enum: [deposit, balance, installment, monthly_fee, other] }
+        paymentMethod: { type: string, maxLength: 100 }
+        note: { type: string, maxLength: 2000 }
+        allocations: { type: array, maxItems: 100, items: { $ref: "#/components/schemas/FinanceMovementAllocationInput" } }
+    FinanceHistoricalCandidate:
+      type: object
+      required: [sourceType, id, direction, category, description, suggestedAmountCents, suggestedDate, clientId, clientName, projectId, projectName]
+      properties:
+        sourceType: { type: string, enum: [project_reported, legacy_entry] }
+        id: { type: string, format: uuid }
+        direction: { type: string, enum: [income, expense] }
+        category: { type: string }
+        description: { type: string }
+        suggestedAmountCents: { type: integer, minimum: 1, multipleOf: 1 }
+        suggestedDate: { type: ["string", "null"], format: date }
+        clientId: { type: ["string", "null"], format: uuid }
+        clientName: { type: ["string", "null"] }
+        projectId: { type: ["string", "null"], format: uuid }
+        projectName: { type: ["string", "null"] }
+    FinanceReconciliationInput:
+      type: object
+      required: [sourceType, sourceId, movementDate, amountCents, accountId]
+      properties:
+        sourceType: { type: string, enum: [project_reported, legacy_entry] }
+        sourceId: { type: string, format: uuid }
+        movementDate: { type: string, format: date }
+        amountCents: { type: integer, minimum: 1, maximum: 2147483647, multipleOf: 1 }
+        accountId: { type: string, format: uuid }
+        paymentMethod: { type: string, maxLength: 100 }
+        note: { type: string, maxLength: 2000 }
+    FinanceClientBalance:
+      type: object
+      required: [clientId, clientName, soldCents, receivedCents, receivableCents, overdueCents]
+      properties:
+        clientId: { type: string, format: uuid }
+        clientName: { type: string }
+        soldCents: { type: integer, minimum: 0, multipleOf: 1 }
+        receivedCents: { type: integer, minimum: 0, multipleOf: 1 }
+        receivableCents: { type: integer, minimum: 0, multipleOf: 1 }
+        overdueCents: { type: integer, minimum: 0, multipleOf: 1 }
+    AdminFinanceClient:
+      type: object
+      required: [id, name, companyName, email, phone, taxId, address, sector, acquisitionSource, status, notes, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        companyName: { type: ["string", "null"] }
+        email: { type: ["string", "null"], format: email }
+        phone: { type: ["string", "null"] }
+        taxId: { type: ["string", "null"] }
+        address: { type: ["string", "null"] }
+        sector: { type: ["string", "null"] }
+        acquisitionSource: { type: ["string", "null"] }
+        status: { type: ["string", "null"] }
+        notes: { type: string }
+        createdAt: { type: string, format: date-time }
+        details: { $ref: "#/components/schemas/FinanceClientDetails" }
+    FinanceClientInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 160 }
+        companyName: { type: ["string", "null"], maxLength: 160 }
+        email: { type: ["string", "null"], format: email, maxLength: 254 }
+        phone: { type: ["string", "null"], maxLength: 60 }
+        taxId: { type: ["string", "null"], maxLength: 40 }
+        address: { type: ["string", "null"], maxLength: 500 }
+        sector: { type: ["string", "null"], maxLength: 120 }
+        acquisitionSource: { type: ["string", "null"], maxLength: 160 }
+        status: { type: ["string", "null"], maxLength: 40 }
+        notes: { type: string, maxLength: 4000 }
+        details: { $ref: "#/components/schemas/FinanceClientDetails" }
+    FinanceClientUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 160 }
+        companyName: { type: ["string", "null"], maxLength: 160 }
+        email: { type: ["string", "null"], format: email, maxLength: 254 }
+        phone: { type: ["string", "null"], maxLength: 60 }
+        taxId: { type: ["string", "null"], maxLength: 40 }
+        address: { type: ["string", "null"], maxLength: 500 }
+        sector: { type: ["string", "null"], maxLength: 120 }
+        acquisitionSource: { type: ["string", "null"], maxLength: 160 }
+        status: { type: ["string", "null"], maxLength: 40 }
+        notes: { type: string, maxLength: 4000 }
+        details: { $ref: "#/components/schemas/FinanceClientDetails" }
+    FinanceProjectInput:
+      type: object
+      required: [clientId, name, totalAmountCents, paymentType]
+      properties:
+        clientId: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 160 }
+        totalAmountCents: { type: integer, minimum: 0, maximum: 2147483647, multipleOf: 1 }
+        paymentType: { type: string, enum: [single, advance, installments] }
+        depositAmountCents: { type: ["integer", "null"], minimum: 0, maximum: 2147483647, multipleOf: 1 }
+        installmentCount: { type: ["integer", "null"], minimum: 2, maximum: 60, multipleOf: 1 }
+        workType: { type: ["string", "null"], enum: [website, web_app, management, ecommerce, ads, seo, other, null] }
+        status: { type: ["string", "null"], enum: [waiting_deposit, in_progress, in_review, delivered, closed, cancelled, null] }
+        startDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        deliveryDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        serviceDescription: { type: ["string", "null"], maxLength: 2000 }
+        technicalReferences: { type: object, additionalProperties: true }
+        notes: { type: string, maxLength: 4000 }
+        details: { $ref: "#/components/schemas/FinanceProjectDetails" }
+    FinanceProjectUpdate:
+      type: object
+      properties:
+        clientId: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 160 }
+        totalAmountCents: { type: integer, minimum: 0, maximum: 2147483647, multipleOf: 1 }
+        paymentType: { type: string, enum: [single, advance, installments] }
+        depositAmountCents: { type: ["integer", "null"], minimum: 0, maximum: 2147483647, multipleOf: 1 }
+        installmentCount: { type: ["integer", "null"], minimum: 2, maximum: 60, multipleOf: 1 }
+        workType: { type: ["string", "null"], enum: [website, web_app, management, ecommerce, ads, seo, other, null] }
+        status: { type: ["string", "null"], enum: [waiting_deposit, in_progress, in_review, delivered, closed, cancelled, null] }
+        startDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        deliveryDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        serviceDescription: { type: ["string", "null"], maxLength: 2000 }
+        technicalReferences: { type: object, additionalProperties: true }
+        notes: { type: string, maxLength: 4000 }
+        active: { type: boolean }
+        details: { $ref: "#/components/schemas/FinanceProjectDetails" }
+    FinanceEntryInput:
+      type: object
+      required: [direction, category, description, amountCents, dueDate]
+      properties:
+        projectId: { type: ["string", "null"], format: uuid }
+        direction: { type: string, enum: [income, expense] }
+        category: { type: string, enum: [deposit, balance, installment, monthly_fee, facebook, google, replit, canva, hosting, domains, software, administration, accountant, consulting, equipment, research, other] }
+        description: { type: string, minLength: 1, maxLength: 240 }
+        amountCents: { type: integer, minimum: 1, maximum: 2147483647, multipleOf: 1 }
+        dueDate: { type: string, format: date }
+        paid: { type: boolean, default: false }
+        repeatMonthly: { type: boolean, default: false }
+        details: { $ref: "#/components/schemas/FinanceEntryDetails" }
+    FinanceEntryUpdate:
+      type: object
+      properties:
+        category: { type: string, enum: [deposit, balance, installment, monthly_fee, facebook, google, replit, canva, hosting, domains, software, administration, accountant, consulting, equipment, research, other] }
+        description: { type: string, minLength: 1, maxLength: 240 }
+        amountCents: { type: integer, minimum: 1, maximum: 2147483647, multipleOf: 1 }
+        dueDate: { type: string, format: date }
+        repeatMonthly: { type: boolean }
+        paid: { type: boolean }
+        projectId: { type: ["string", "null"], format: uuid }
+        details: { $ref: "#/components/schemas/FinanceEntryDetails" }
     TrackingConfig:
       type: object
       properties:
@@ -402,6 +1964,45 @@ components:
         notification:
           type: string
           enum: [sent, pending]
+    SiteControlRequestStatus:
+      type: string
+      enum: [Nuova, In analisi, Report inviato, Cliente acquisito]
+    SiteControlRequestStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status: { $ref: "#/components/schemas/SiteControlRequestStatus" }
+    SiteControlRequestInput:
+      type: object
+      required: [siteUrl, nomeAttivita, authorization, privacyAccepted]
+      properties:
+        siteUrl: { type: string, minLength: 3, maxLength: 2048 }
+        nomeAttivita: { type: string, minLength: 2, maxLength: 160 }
+        email: { type: string, format: email, maxLength: 254 }
+        whatsapp: { type: string, maxLength: 30 }
+        authorization: { type: boolean, enum: [true] }
+        privacyAccepted: { type: boolean, enum: [true] }
+        honeypot: { type: string, maxLength: 200 }
+    SiteControlRequestReceipt:
+      type: object
+      required: [success, message]
+      properties:
+        success: { type: boolean, enum: [true] }
+        message: { type: string }
+    AdminSiteControlRequest:
+      type: object
+      required: [id, siteUrl, nomeAttivita, email, whatsapp, authorization, privacyAccepted, status, notification, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        siteUrl: { type: string }
+        nomeAttivita: { type: string }
+        email: { type: ["string", "null"] }
+        whatsapp: { type: ["string", "null"] }
+        authorization: { type: boolean }
+        privacyAccepted: { type: boolean }
+        status: { $ref: "#/components/schemas/SiteControlRequestStatus" }
+        notification: { type: string, enum: [sent, pending] }
+        createdAt: { type: string, format: date-time }
     HealthStatus:
       type: object
       properties:

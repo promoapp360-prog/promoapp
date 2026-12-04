@@ -106,6 +106,2337 @@ export interface AdminOverview {
   pages: VisitedPage[];
 }
 
+export type FinanceTransactionRowCurrency =
+  (typeof FinanceTransactionRowCurrency)[keyof typeof FinanceTransactionRowCurrency];
+
+export const FinanceTransactionRowCurrency = {
+  EUR: "EUR",
+  USD: "USD",
+} as const;
+
+export interface FinanceTransactionRow {
+  /** @maxLength 200 */
+  reference: string;
+  /**
+   * @maxLength 30
+   * @nullable
+   */
+  date: string | null;
+  /** @maxLength 160 */
+  supplier: string;
+  /** @maxLength 240 */
+  description: string;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   * @nullable
+   */
+  originalCents: number | null;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   * @nullable
+   */
+  euroCents: number | null;
+  currency: FinanceTransactionRowCurrency;
+}
+
+export interface FinanceTransactionPreviewInput {
+  /**
+   * @minItems 1
+   * @maxItems 500
+   */
+  rows: FinanceTransactionRow[];
+}
+
+export type FinanceDocumentInputContentType =
+  (typeof FinanceDocumentInputContentType)[keyof typeof FinanceDocumentInputContentType];
+
+export const FinanceDocumentInputContentType = {
+  "application/pdf": "application/pdf",
+  "image/jpeg": "image/jpeg",
+  "image/png": "image/png",
+  "image/webp": "image/webp",
+  "text/csv": "text/csv",
+} as const;
+
+export interface FinanceDocumentInput {
+  /**
+   * @minLength 1
+   * @maxLength 200
+   */
+  name: string;
+  /**
+   * @minimum 1
+   * @maximum 10485760
+   */
+  size: number;
+  contentType: FinanceDocumentInputContentType;
+}
+
+export interface FinanceDocumentUpload {
+  uploadURL: string;
+  objectPath: string;
+}
+
+export interface FinanceIssuerSettings {
+  /** @maxLength 40 */
+  taxId: string;
+  /** @maxLength 240 */
+  address: string;
+  /** @maxLength 16 */
+  postalCode: string;
+  /** @maxLength 120 */
+  city: string;
+  /** @maxLength 8 */
+  province: string;
+  /** @maxLength 254 */
+  email: string;
+  /** @maxLength 254 */
+  pec: string;
+  /** @maxLength 16 */
+  sdiCode: string;
+}
+
+export type FinanceTaxRegimeRegimeType =
+  (typeof FinanceTaxRegimeRegimeType)[keyof typeof FinanceTaxRegimeRegimeType];
+
+export const FinanceTaxRegimeRegimeType = {
+  withholding: "withholding",
+  vat: "vat",
+} as const;
+
+export type FinanceTaxRegimeDocumentType =
+  (typeof FinanceTaxRegimeDocumentType)[keyof typeof FinanceTaxRegimeDocumentType];
+
+export const FinanceTaxRegimeDocumentType = {
+  receipt: "receipt",
+  invoice: "invoice",
+} as const;
+
+export interface FinanceTaxRegime {
+  /**
+   * @minLength 1
+   * @maxLength 80
+   */
+  id: string;
+  /**
+   * @minLength 1
+   * @maxLength 120
+   */
+  name: string;
+  regimeType: FinanceTaxRegimeRegimeType;
+  documentType: FinanceTaxRegimeDocumentType;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  effectiveFrom: string;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  effectiveUntil: string | null;
+  /**
+   * @minimum 0
+   * @maximum 10000
+   * @nullable
+   */
+  vatRateBps: number | null;
+  /**
+   * @minimum 0
+   * @maximum 10000
+   * @nullable
+   */
+  withholdingRateBps: number | null;
+  /** @maxLength 1000 */
+  notes: string;
+}
+
+export interface FinanceDocumentPrefixes {
+  /**
+   * @minLength 1
+   * @maxLength 24
+   * @pattern ^[A-Z0-9-]+$
+   */
+  receipt: string;
+  /**
+   * @minLength 1
+   * @maxLength 24
+   * @pattern ^[A-Z0-9-]+$
+   */
+  invoice: string;
+}
+
+export interface FinanceSettings {
+  issuer: FinanceIssuerSettings;
+  prefixes: FinanceDocumentPrefixes;
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  regimes: FinanceTaxRegime[];
+}
+
+export interface FinanceSettingsInput {
+  issuer: FinanceIssuerSettings;
+  prefixes: FinanceDocumentPrefixes;
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  regimes: FinanceTaxRegime[];
+}
+
+export type FinanceFiscalDocumentDocumentType =
+  (typeof FinanceFiscalDocumentDocumentType)[keyof typeof FinanceFiscalDocumentDocumentType];
+
+export const FinanceFiscalDocumentDocumentType = {
+  receipt: "receipt",
+  invoice: "invoice",
+} as const;
+
+export type FinanceFiscalDocumentStatus =
+  (typeof FinanceFiscalDocumentStatus)[keyof typeof FinanceFiscalDocumentStatus];
+
+export const FinanceFiscalDocumentStatus = {
+  issued: "issued",
+  paid: "paid",
+  void: "void",
+} as const;
+
+export interface FinanceFiscalDocument {
+  id: string;
+  clientId: string;
+  clientName: string;
+  /** @nullable */
+  projectId: string | null;
+  /** @nullable */
+  projectName: string | null;
+  /** @nullable */
+  obligationId: string | null;
+  documentType: FinanceFiscalDocumentDocumentType;
+  /**
+   * @minimum 2000
+   * @maximum 9999
+   */
+  fiscalYear: number;
+  number: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  issuedOn: string;
+  status: FinanceFiscalDocumentStatus;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  grossAmountCents: number;
+  /**
+   * @minimum 0
+   * @maximum 10000
+   * @nullable
+   */
+  vatRateBps: number | null;
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   */
+  vatAmountCents: number;
+  /**
+   * @minimum 0
+   * @maximum 10000
+   * @nullable
+   */
+  withholdingRateBps: number | null;
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   */
+  withholdingAmountCents: number;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  netAmountCents: number;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  dueDate: string | null;
+  description: string;
+  createdAt: string;
+  regimeName: string;
+}
+
+export interface FinanceFiscalDocumentsResponse {
+  documents: FinanceFiscalDocument[];
+}
+
+export interface FinanceReportTotals {
+  /** @minimum 0 */
+  receivedCents: number;
+  /** @minimum 0 */
+  spentCents: number;
+  periodBalanceCents: number;
+  cashBalanceCents: number;
+  /** @minimum 0 */
+  soldCents: number;
+  /** @minimum 0 */
+  withholdingCreditCents: number;
+  /** @minimum 0 */
+  vatCents: number;
+}
+
+export interface FinanceClientReport {
+  clientId: string;
+  clientName: string;
+  /** @minimum 0 */
+  soldCents: number;
+  /** @minimum 0 */
+  receivedCents: number;
+  /** @minimum 0 */
+  receivableCents: number;
+  /** @minimum 0 */
+  directCostsCents: number;
+  marginCents: number;
+}
+
+export interface FinanceExpenseBreakdown {
+  key: string;
+  label: string;
+  /** @minimum 0 */
+  amountCents: number;
+}
+
+export type FinanceReportsResponsePeriodType =
+  (typeof FinanceReportsResponsePeriodType)[keyof typeof FinanceReportsResponsePeriodType];
+
+export const FinanceReportsResponsePeriodType = {
+  month: "month",
+  year: "year",
+} as const;
+
+export interface FinanceReportsResponse {
+  periodType: FinanceReportsResponsePeriodType;
+  period: string;
+  startDate: string;
+  endDate: string;
+  totals: FinanceReportTotals;
+  clients: FinanceClientReport[];
+  expensesByCategory: FinanceExpenseBreakdown[];
+  expensesBySupplier: FinanceExpenseBreakdown[];
+}
+
+export type FinanceIntegrityIssueCategory =
+  (typeof FinanceIntegrityIssueCategory)[keyof typeof FinanceIntegrityIssueCategory];
+
+export const FinanceIntegrityIssueCategory = {
+  income_without_allocation: "income_without_allocation",
+  legacy_paid_without_movement: "legacy_paid_without_movement",
+  delivered_open_balance: "delivered_open_balance",
+  overdue_recurring: "overdue_recurring",
+  historical_unreconciled: "historical_unreconciled",
+  missing_client_fiscal_data: "missing_client_fiscal_data",
+  confirmed_project_missing_date: "confirmed_project_missing_date",
+} as const;
+
+export type FinanceIntegrityIssueSeverity =
+  (typeof FinanceIntegrityIssueSeverity)[keyof typeof FinanceIntegrityIssueSeverity];
+
+export const FinanceIntegrityIssueSeverity = {
+  high: "high",
+  medium: "medium",
+  low: "low",
+} as const;
+
+export type FinanceIntegrityIssueEntityType =
+  (typeof FinanceIntegrityIssueEntityType)[keyof typeof FinanceIntegrityIssueEntityType];
+
+export const FinanceIntegrityIssueEntityType = {
+  movement: "movement",
+  legacy_entry: "legacy_entry",
+  project: "project",
+  obligation: "obligation",
+  fiscal_document: "fiscal_document",
+} as const;
+
+export interface FinanceIntegrityIssue {
+  id: string;
+  category: FinanceIntegrityIssueCategory;
+  severity: FinanceIntegrityIssueSeverity;
+  title: string;
+  detail: string;
+  entityType: FinanceIntegrityIssueEntityType;
+  entityId: string;
+  /** @nullable */
+  clientName: string | null;
+  /** @nullable */
+  projectName: string | null;
+  /** @nullable */
+  date: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  amountCents: number | null;
+}
+
+export interface FinanceIntegrityResponse {
+  /** @minimum 0 */
+  totalIssues: number;
+  /** @minimum 0 */
+  highCount: number;
+  /** @minimum 0 */
+  mediumCount: number;
+  /** @minimum 0 */
+  lowCount: number;
+  items: FinanceIntegrityIssue[];
+}
+
+export interface FinanceFiscalDocumentInput {
+  clientId: string;
+  /** @nullable */
+  projectId?: string | null;
+  /** @nullable */
+  obligationId?: string | null;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  issuedOn: string;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  dueDate?: string | null;
+  /**
+   * @minLength 1
+   * @maxLength 500
+   */
+  description: string;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  grossAmountCents: number;
+  /** @maxLength 2000 */
+  notes?: string;
+}
+
+export interface FinanceFiscalDocumentVoidInput {
+  /**
+   * @minLength 3
+   * @maxLength 500
+   */
+  reason: string;
+}
+
+export interface FinanceRecurringGenerationInput {
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  dueDate: string;
+}
+
+export type FinanceRecurringInputDirection =
+  (typeof FinanceRecurringInputDirection)[keyof typeof FinanceRecurringInputDirection];
+
+export const FinanceRecurringInputDirection = {
+  income: "income",
+  expense: "expense",
+} as const;
+
+export type FinanceRecurringInputState =
+  (typeof FinanceRecurringInputState)[keyof typeof FinanceRecurringInputState];
+
+export const FinanceRecurringInputState = {
+  active: "active",
+  potential: "potential",
+  suspended: "suspended",
+} as const;
+
+export interface FinanceRecurringInput {
+  id?: string;
+  /** @nullable */
+  projectId?: string | null;
+  /** @nullable */
+  clientId?: string | null;
+  direction: FinanceRecurringInputDirection;
+  /** @maxLength 60 */
+  category: string;
+  /**
+   * @minLength 1
+   * @maxLength 240
+   */
+  description: string;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  amountCents: number;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  startDate?: string | null;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  nextDate?: string | null;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  endDate?: string | null;
+  /**
+   * @minimum 1
+   * @maximum 12
+   */
+  intervalMonths: number;
+  state: FinanceRecurringInputState;
+}
+
+export type FinanceDevelopmentTransferClientDetails = {
+  [key: string]: unknown;
+};
+
+export interface FinanceDevelopmentTransferClient {
+  id: string;
+  /**
+   * @minLength 1
+   * @maxLength 500
+   */
+  identityKey: string;
+  /**
+   * @minLength 1
+   * @maxLength 160
+   */
+  name: string;
+  /**
+   * @maxLength 160
+   * @nullable
+   */
+  companyName: string | null;
+  /**
+   * @maxLength 254
+   * @nullable
+   */
+  email: string | null;
+  /**
+   * @maxLength 60
+   * @nullable
+   */
+  phone: string | null;
+  /** @maxLength 4000 */
+  notes: string;
+  details: FinanceDevelopmentTransferClientDetails;
+  /** @pattern ^\d{4}-\d{2}-\d{2}T */
+  createdAt: string;
+}
+
+export type FinanceDevelopmentTransferProjectPaymentType =
+  (typeof FinanceDevelopmentTransferProjectPaymentType)[keyof typeof FinanceDevelopmentTransferProjectPaymentType];
+
+export const FinanceDevelopmentTransferProjectPaymentType = {
+  single: "single",
+  advance: "advance",
+  installments: "installments",
+} as const;
+
+export type FinanceDevelopmentTransferProjectDetails = {
+  [key: string]: unknown;
+};
+
+export interface FinanceDevelopmentTransferProject {
+  id: string;
+  clientId: string;
+  /** @maxLength 160 */
+  clientName: string;
+  /**
+   * @minLength 1
+   * @maxLength 160
+   */
+  name: string;
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   */
+  totalAmountCents: number;
+  paymentType: FinanceDevelopmentTransferProjectPaymentType;
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   * @nullable
+   */
+  depositAmountCents: number | null;
+  /**
+   * @minimum 2
+   * @maximum 60
+   * @nullable
+   */
+  installmentCount: number | null;
+  /** @maxLength 4000 */
+  notes: string;
+  active: boolean;
+  details: FinanceDevelopmentTransferProjectDetails;
+  /** @pattern ^\d{4}-\d{2}-\d{2}T */
+  createdAt: string;
+}
+
+export type FinanceDevelopmentTransferRecurringDirection =
+  (typeof FinanceDevelopmentTransferRecurringDirection)[keyof typeof FinanceDevelopmentTransferRecurringDirection];
+
+export const FinanceDevelopmentTransferRecurringDirection = {
+  income: "income",
+  expense: "expense",
+} as const;
+
+export type FinanceDevelopmentTransferRecurringState =
+  (typeof FinanceDevelopmentTransferRecurringState)[keyof typeof FinanceDevelopmentTransferRecurringState];
+
+export const FinanceDevelopmentTransferRecurringState = {
+  active: "active",
+  potential: "potential",
+  suspended: "suspended",
+} as const;
+
+export interface FinanceDevelopmentTransferRecurring {
+  id: string;
+  /** @nullable */
+  projectId: string | null;
+  /** @nullable */
+  clientId: string | null;
+  direction: FinanceDevelopmentTransferRecurringDirection;
+  /** @maxLength 60 */
+  category: string;
+  /**
+   * @minLength 1
+   * @maxLength 240
+   */
+  description: string;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  amountCents: number;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  startDate: string | null;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  nextDate: string | null;
+  /**
+   * @minimum 1
+   * @maximum 12
+   */
+  intervalMonths: number;
+  /**
+   * @minimum 1
+   * @maximum 31
+   * @nullable
+   */
+  anchorDay: number | null;
+  state: FinanceDevelopmentTransferRecurringState;
+  /** @pattern ^\d{4}-\d{2}-\d{2}T */
+  createdAt: string;
+}
+
+export type FinanceDevelopmentTransferSupplierCategory =
+  (typeof FinanceDevelopmentTransferSupplierCategory)[keyof typeof FinanceDevelopmentTransferSupplierCategory];
+
+export const FinanceDevelopmentTransferSupplierCategory = {
+  advertising: "advertising",
+  hosting: "hosting",
+  software: "software",
+  domains: "domains",
+  professional: "professional",
+  administration: "administration",
+  equipment: "equipment",
+  other: "other",
+} as const;
+
+export interface FinanceDevelopmentTransferSupplier {
+  id: string;
+  /**
+   * @minLength 1
+   * @maxLength 160
+   */
+  name: string;
+  category: FinanceDevelopmentTransferSupplierCategory;
+  /**
+   * @maxLength 254
+   * @nullable
+   */
+  email: string | null;
+  /**
+   * @maxLength 2048
+   * @nullable
+   */
+  website: string | null;
+  /** @maxLength 4000 */
+  notes: string;
+  active: boolean;
+  /** @pattern ^\d{4}-\d{2}-\d{2}T */
+  createdAt: string;
+}
+
+export type FinanceDevelopmentTransferInputTransferId =
+  (typeof FinanceDevelopmentTransferInputTransferId)[keyof typeof FinanceDevelopmentTransferInputTransferId];
+
+export const FinanceDevelopmentTransferInputTransferId = {
+  "promoapp-dev-finance-2026-11": "promoapp-dev-finance-2026-11",
+} as const;
+
+export type FinanceDevelopmentTransferInputSourceEnvironment =
+  (typeof FinanceDevelopmentTransferInputSourceEnvironment)[keyof typeof FinanceDevelopmentTransferInputSourceEnvironment];
+
+export const FinanceDevelopmentTransferInputSourceEnvironment = {
+  development: "development",
+} as const;
+
+export interface FinanceDevelopmentTransferInput {
+  transferId: FinanceDevelopmentTransferInputTransferId;
+  sourceEnvironment: FinanceDevelopmentTransferInputSourceEnvironment;
+  /** @maxItems 1000 */
+  clients: FinanceDevelopmentTransferClient[];
+  /** @maxItems 5000 */
+  projects: FinanceDevelopmentTransferProject[];
+  /** @maxItems 5000 */
+  recurring: FinanceDevelopmentTransferRecurring[];
+  /** @maxItems 1000 */
+  suppliers: FinanceDevelopmentTransferSupplier[];
+}
+
+export type FinanceDevelopmentTransferResultImported = {
+  clients: number;
+  projects: number;
+  recurring: number;
+  suppliers: number;
+};
+
+export type FinanceDevelopmentTransferResultEntries =
+  (typeof FinanceDevelopmentTransferResultEntries)[keyof typeof FinanceDevelopmentTransferResultEntries];
+
+export const FinanceDevelopmentTransferResultEntries = {
+  NUMBER_0: 0,
+} as const;
+
+export interface FinanceDevelopmentTransferResult {
+  imported: FinanceDevelopmentTransferResultImported;
+  entries: FinanceDevelopmentTransferResultEntries;
+}
+
+/**
+ * @nullable
+ */
+export type FinanceHistoryBefore = { [key: string]: unknown } | null;
+
+/**
+ * @nullable
+ */
+export type FinanceHistoryAfter = { [key: string]: unknown } | null;
+
+export interface FinanceHistory {
+  id: string;
+  entityType: string;
+  entityId: string;
+  actor: string;
+  reason: string;
+  /** @nullable */
+  before?: FinanceHistoryBefore;
+  /** @nullable */
+  after?: FinanceHistoryAfter;
+  createdAt: string;
+}
+
+export interface FinanceLegacyItem {
+  description?: string;
+  /** @nullable */
+  euro?: number | null;
+}
+
+export interface FinanceLegacyProject {
+  id: string;
+  name: string;
+  /** @nullable */
+  clientId: string | null;
+  advanceEuro: number;
+  items: FinanceLegacyItem[];
+}
+
+export interface FinanceLegacyPayment {
+  id: string;
+  name: string;
+  description: string;
+  amountCents: number;
+  state: string;
+  /** @nullable */
+  paidAt: string | null;
+  linked: boolean;
+}
+
+export type FinanceSourceKind =
+  (typeof FinanceSourceKind)[keyof typeof FinanceSourceKind];
+
+export const FinanceSourceKind = {
+  lead: "lead",
+  request: "request",
+} as const;
+
+export interface FinanceSource {
+  id: string;
+  name: string;
+  kind: FinanceSourceKind;
+}
+
+export type AdminFinanceSupplierCategory =
+  (typeof AdminFinanceSupplierCategory)[keyof typeof AdminFinanceSupplierCategory];
+
+export const AdminFinanceSupplierCategory = {
+  advertising: "advertising",
+  hosting: "hosting",
+  software: "software",
+  domains: "domains",
+  professional: "professional",
+  administration: "administration",
+  equipment: "equipment",
+  other: "other",
+} as const;
+
+export interface AdminFinanceSupplier {
+  id: string;
+  name: string;
+  category: AdminFinanceSupplierCategory;
+  /** @nullable */
+  taxId: string | null;
+  /** @nullable */
+  address: string | null;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
+  website: string | null;
+  notes: string;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface FinanceWorkspace {
+  recurring: FinanceRecurringInput[];
+  history: FinanceHistory[];
+  suppliers: AdminFinanceSupplier[];
+  warnings: string[];
+}
+
+export interface FinanceReminder {
+  text: string;
+}
+
+export interface FinanceQuoteItem {
+  id: string;
+  /** @minimum 0 */
+  position: number;
+  description: string;
+  /**
+   * @minimum 0.001
+   * @maximum 100000
+   */
+  quantity: number;
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   */
+  unitPriceCents: number;
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   */
+  totalCents: number;
+}
+
+export type FinanceQuoteStatus =
+  (typeof FinanceQuoteStatus)[keyof typeof FinanceQuoteStatus];
+
+export const FinanceQuoteStatus = {
+  draft: "draft",
+  sent: "sent",
+  accepted: "accepted",
+  rejected: "rejected",
+  expired: "expired",
+} as const;
+
+export interface FinanceQuote {
+  id: string;
+  clientId: string;
+  clientName: string;
+  /** @nullable */
+  companyName: string | null;
+  /** @nullable */
+  clientEmail: string | null;
+  /** @nullable */
+  clientPhone: string | null;
+  /** @nullable */
+  clientTaxId: string | null;
+  /** @nullable */
+  clientAddress: string | null;
+  number: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  issuedOn: string;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  validUntil: string | null;
+  status: FinanceQuoteStatus;
+  /** @minimum 0 */
+  totalAmountCents: number;
+  notes: string;
+  items: FinanceQuoteItem[];
+  /** @nullable */
+  projectId: string | null;
+  createdAt: string;
+}
+
+export interface FinanceQuotesResponse {
+  quotes: FinanceQuote[];
+}
+
+export interface FinanceQuoteLineInput {
+  /**
+   * @minLength 1
+   * @maxLength 240
+   */
+  description: string;
+  /**
+   * @minimum 0.001
+   * @maximum 100000
+   */
+  quantity: number;
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   */
+  unitPriceCents: number;
+}
+
+export interface FinanceQuoteInput {
+  clientId: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  issuedOn: string;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  validUntil?: string | null;
+  /** @maxLength 4000 */
+  notes?: string;
+  /**
+   * @minItems 1
+   * @maxItems 60
+   */
+  items: FinanceQuoteLineInput[];
+}
+
+export interface FinanceQuoteUpdate {
+  clientId?: string;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  validUntil?: string | null;
+  /** @maxLength 4000 */
+  notes?: string;
+  /**
+   * @minItems 1
+   * @maxItems 60
+   */
+  items?: FinanceQuoteLineInput[];
+}
+
+export type FinanceQuoteStatusInputStatus =
+  (typeof FinanceQuoteStatusInputStatus)[keyof typeof FinanceQuoteStatusInputStatus];
+
+export const FinanceQuoteStatusInputStatus = {
+  draft: "draft",
+  sent: "sent",
+  rejected: "rejected",
+} as const;
+
+export interface FinanceQuoteStatusInput {
+  status: FinanceQuoteStatusInputStatus;
+}
+
+export interface FinancePlannedInstallment {
+  /**
+   * @minLength 1
+   * @maxLength 160
+   */
+  description: string;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  amountCents: number;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  dueDate: string | null;
+}
+
+export type FinanceQuoteRecurringInputIntervalMonths =
+  (typeof FinanceQuoteRecurringInputIntervalMonths)[keyof typeof FinanceQuoteRecurringInputIntervalMonths];
+
+export const FinanceQuoteRecurringInputIntervalMonths = {
+  NUMBER_1: 1,
+  NUMBER_3: 3,
+  NUMBER_6: 6,
+  NUMBER_12: 12,
+} as const;
+
+export interface FinanceQuoteRecurringInput {
+  /**
+   * @minLength 1
+   * @maxLength 240
+   */
+  description: string;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  amountCents: number;
+  intervalMonths: FinanceQuoteRecurringInputIntervalMonths;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  startDate: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  nextDate: string;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  endDate: string | null;
+}
+
+export type FinanceQuoteConversionInputWorkType =
+  (typeof FinanceQuoteConversionInputWorkType)[keyof typeof FinanceQuoteConversionInputWorkType];
+
+export const FinanceQuoteConversionInputWorkType = {
+  website: "website",
+  web_app: "web_app",
+  management: "management",
+  ecommerce: "ecommerce",
+  ads: "ads",
+  seo: "seo",
+  other: "other",
+} as const;
+
+export type FinanceQuoteConversionInputPaymentType =
+  (typeof FinanceQuoteConversionInputPaymentType)[keyof typeof FinanceQuoteConversionInputPaymentType];
+
+export const FinanceQuoteConversionInputPaymentType = {
+  single: "single",
+  advance: "advance",
+  installments: "installments",
+} as const;
+
+export type FinanceQuoteConversionInputStatus =
+  (typeof FinanceQuoteConversionInputStatus)[keyof typeof FinanceQuoteConversionInputStatus];
+
+export const FinanceQuoteConversionInputStatus = {
+  waiting_deposit: "waiting_deposit",
+  in_progress: "in_progress",
+  in_review: "in_review",
+  delivered: "delivered",
+  closed: "closed",
+  cancelled: "cancelled",
+} as const;
+
+export interface FinanceQuoteConversionInput {
+  /**
+   * @minLength 1
+   * @maxLength 160
+   */
+  projectName: string;
+  workType: FinanceQuoteConversionInputWorkType;
+  paymentType: FinanceQuoteConversionInputPaymentType;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   * @nullable
+   */
+  depositAmountCents: number | null;
+  /**
+   * @minimum 2
+   * @maximum 60
+   * @nullable
+   */
+  installmentCount: number | null;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  startDate: string | null;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  deliveryDate: string | null;
+  status: FinanceQuoteConversionInputStatus;
+  /** @maxLength 4000 */
+  notes: string;
+  /** @maxItems 60 */
+  installments: FinancePlannedInstallment[];
+  recurring?: FinanceQuoteRecurringInput;
+}
+
+export interface FinanceQuoteConversionResponse {
+  projectId: string;
+  quoteId: string;
+  /**
+   * @minimum 1
+   * @maximum 60
+   */
+  createdInstallments: number;
+  /** @nullable */
+  recurringId: string | null;
+}
+
+export type FinanceScheduleItemSourceType =
+  (typeof FinanceScheduleItemSourceType)[keyof typeof FinanceScheduleItemSourceType];
+
+export const FinanceScheduleItemSourceType = {
+  installment: "installment",
+  expense: "expense",
+  recurring: "recurring",
+  delivery: "delivery",
+  manual: "manual",
+} as const;
+
+export type FinanceScheduleItemStatus =
+  (typeof FinanceScheduleItemStatus)[keyof typeof FinanceScheduleItemStatus];
+
+export const FinanceScheduleItemStatus = {
+  open: "open",
+  partial: "partial",
+  paid: "paid",
+  planned: "planned",
+  overdue: "overdue",
+  completed: "completed",
+} as const;
+
+export interface FinanceScheduleItem {
+  id: string;
+  sourceType: FinanceScheduleItemSourceType;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  dueDate: string;
+  title: string;
+  /** @nullable */
+  clientName: string | null;
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   * @nullable
+   */
+  amountCents: number | null;
+  status: FinanceScheduleItemStatus;
+  notes: string;
+}
+
+export interface FinanceScheduleResponse {
+  /** @pattern ^\d{4}-(0[1-9]|1[0-2])$ */
+  month: string;
+  items: FinanceScheduleItem[];
+}
+
+export interface FinanceManualReminderInput {
+  /**
+   * @minLength 1
+   * @maxLength 240
+   */
+  title: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  dueDate: string;
+  /** @nullable */
+  clientId?: string | null;
+  /** @nullable */
+  projectId?: string | null;
+  /** @maxLength 2000 */
+  notes?: string;
+}
+
+export interface FinanceManualReminderUpdate {
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  dueDate?: string;
+  completed?: boolean;
+}
+
+export interface FinanceManualReminder {
+  id: string;
+  title: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  dueDate: string;
+  /** @nullable */
+  clientId: string | null;
+  /** @nullable */
+  clientName: string | null;
+  /** @nullable */
+  projectId: string | null;
+  notes: string;
+  completed: boolean;
+  createdAt: string;
+}
+
+export type FinanceImportRowAction =
+  (typeof FinanceImportRowAction)[keyof typeof FinanceImportRowAction];
+
+export const FinanceImportRowAction = {
+  create: "create",
+  update: "update",
+  unchanged: "unchanged",
+  review: "review",
+} as const;
+
+export type FinanceImportRowProposed = { [key: string]: unknown };
+
+export interface FinanceImportRow {
+  key: string;
+  name: string;
+  action: FinanceImportRowAction;
+  /** @nullable */
+  matchedClientId?: string | null;
+  aliases: string[];
+  anomalies: string[];
+  proposed?: FinanceImportRowProposed;
+}
+
+export interface FinanceImportPreview {
+  blocked: boolean;
+  rows: FinanceImportRow[];
+  warnings: string[];
+}
+
+export interface FinanceClientDetails {
+  /** @maxItems 30 */
+  aliases?: string[];
+  /** @maxLength 160 */
+  acquisitionSource?: string;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  acquisitionDate?: string | null;
+}
+
+export type FinanceSupplierInputCategory =
+  (typeof FinanceSupplierInputCategory)[keyof typeof FinanceSupplierInputCategory];
+
+export const FinanceSupplierInputCategory = {
+  advertising: "advertising",
+  hosting: "hosting",
+  software: "software",
+  domains: "domains",
+  professional: "professional",
+  administration: "administration",
+  equipment: "equipment",
+  other: "other",
+} as const;
+
+export interface FinanceSupplierInput {
+  /**
+   * @minLength 1
+   * @maxLength 160
+   */
+  name: string;
+  category: FinanceSupplierInputCategory;
+  /**
+   * @maxLength 40
+   * @nullable
+   */
+  taxId?: string | null;
+  /**
+   * @maxLength 240
+   * @nullable
+   */
+  address?: string | null;
+  /**
+   * @maxLength 254
+   * @nullable
+   */
+  email?: string | null;
+  /**
+   * @maxLength 2048
+   * @nullable
+   */
+  website?: string | null;
+  /** @maxLength 4000 */
+  notes?: string;
+}
+
+export type FinanceSupplierUpdateCategory =
+  (typeof FinanceSupplierUpdateCategory)[keyof typeof FinanceSupplierUpdateCategory];
+
+export const FinanceSupplierUpdateCategory = {
+  advertising: "advertising",
+  hosting: "hosting",
+  software: "software",
+  domains: "domains",
+  professional: "professional",
+  administration: "administration",
+  equipment: "equipment",
+  other: "other",
+} as const;
+
+export interface FinanceSupplierUpdate {
+  /**
+   * @minLength 1
+   * @maxLength 160
+   */
+  name?: string;
+  category?: FinanceSupplierUpdateCategory;
+  /**
+   * @maxLength 40
+   * @nullable
+   */
+  taxId?: string | null;
+  /**
+   * @maxLength 240
+   * @nullable
+   */
+  address?: string | null;
+  /**
+   * @maxLength 254
+   * @nullable
+   */
+  email?: string | null;
+  /**
+   * @maxLength 2048
+   * @nullable
+   */
+  website?: string | null;
+  /** @maxLength 4000 */
+  notes?: string;
+  active?: boolean;
+}
+
+export type FinanceProjectDetailsCommercialState =
+  (typeof FinanceProjectDetailsCommercialState)[keyof typeof FinanceProjectDetailsCommercialState];
+
+export const FinanceProjectDetailsCommercialState = {
+  contact: "contact",
+  demo: "demo",
+  quote: "quote",
+  confirmed: "confirmed",
+} as const;
+
+export type FinanceProjectDetailsOperationalState =
+  (typeof FinanceProjectDetailsOperationalState)[keyof typeof FinanceProjectDetailsOperationalState];
+
+export const FinanceProjectDetailsOperationalState = {
+  not_started: "not_started",
+  working: "working",
+  delivered: "delivered",
+} as const;
+
+export interface FinanceProjectDetails {
+  commercialState?: FinanceProjectDetailsCommercialState;
+  operationalState?: FinanceProjectDetailsOperationalState;
+  agreementConfirmed?: boolean;
+  amountKnown?: boolean;
+  creditReview?: boolean;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  confirmedDate?: string | null;
+  /** @maxLength 160 */
+  service?: string;
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   */
+  extraCents?: number;
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   * @nullable
+   */
+  reportedReceivedCents?: number | null;
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   * @nullable
+   */
+  confirmedResidualCents?: number | null;
+  /** @maxLength 4000 */
+  reconciliationNotes?: string;
+}
+
+export type FinanceEntryDetailsCurrency =
+  (typeof FinanceEntryDetailsCurrency)[keyof typeof FinanceEntryDetailsCurrency];
+
+export const FinanceEntryDetailsCurrency = {
+  EUR: "EUR",
+  USD: "USD",
+} as const;
+
+export type FinanceEntryDetailsReconciliation =
+  (typeof FinanceEntryDetailsReconciliation)[keyof typeof FinanceEntryDetailsReconciliation];
+
+export const FinanceEntryDetailsReconciliation = {
+  unverified: "unverified",
+  reconciled: "reconciled",
+  reported: "reported",
+} as const;
+
+export type FinanceEntryDetailsClassification =
+  (typeof FinanceEntryDetailsClassification)[keyof typeof FinanceEntryDetailsClassification];
+
+export const FinanceEntryDetailsClassification = {
+  commercial: "commercial",
+  prototype: "prototype",
+  research_review: "research_review",
+  hosting: "hosting",
+  maintenance: "maintenance",
+  training: "training",
+  other: "other",
+} as const;
+
+export interface FinanceEntryDetails {
+  /** @maxLength 160 */
+  supplier?: string;
+  currency?: FinanceEntryDetailsCurrency;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   * @nullable
+   */
+  originalCents?: number | null;
+  /**
+   * @maximum 1000
+   * @exclusiveMinimum 0
+   * @nullable
+   */
+  exchangeRate?: number | null;
+  amountConfirmed?: boolean;
+  reconciliation?: FinanceEntryDetailsReconciliation;
+  /** @maxLength 100 */
+  method?: string;
+  /** @maxLength 4000 */
+  notes?: string;
+  classification?: FinanceEntryDetailsClassification;
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  documentPath?: string | null;
+  /** @maxLength 100 */
+  installment?: string;
+  /** @maxLength 200 */
+  externalReference?: string;
+  acquisitionCost?: boolean;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  paidDate?: string | null;
+  /** @nullable */
+  clientId?: string | null;
+  /** @nullable */
+  supplierId?: string | null;
+  /** @nullable */
+  recurringId?: string | null;
+  cancelled?: boolean;
+}
+
+export type AdminFinanceProjectPaymentType =
+  (typeof AdminFinanceProjectPaymentType)[keyof typeof AdminFinanceProjectPaymentType];
+
+export const AdminFinanceProjectPaymentType = {
+  single: "single",
+  advance: "advance",
+  installments: "installments",
+} as const;
+
+/**
+ * @nullable
+ */
+export type AdminFinanceProjectWorkType =
+  | (typeof AdminFinanceProjectWorkType)[keyof typeof AdminFinanceProjectWorkType]
+  | null;
+
+export const AdminFinanceProjectWorkType = {
+  website: "website",
+  web_app: "web_app",
+  management: "management",
+  ecommerce: "ecommerce",
+  ads: "ads",
+  seo: "seo",
+  other: "other",
+} as const;
+
+/**
+ * @nullable
+ */
+export type AdminFinanceProjectStatus =
+  | (typeof AdminFinanceProjectStatus)[keyof typeof AdminFinanceProjectStatus]
+  | null;
+
+export const AdminFinanceProjectStatus = {
+  waiting_deposit: "waiting_deposit",
+  in_progress: "in_progress",
+  in_review: "in_review",
+  delivered: "delivered",
+  closed: "closed",
+  cancelled: "cancelled",
+} as const;
+
+export type AdminFinanceProjectTechnicalReferences = { [key: string]: unknown };
+
+export interface AdminFinanceProject {
+  id: string;
+  /** @nullable */
+  clientId: string | null;
+  clientName: string;
+  name: string;
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   */
+  totalAmountCents: number;
+  paymentType: AdminFinanceProjectPaymentType;
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   * @nullable
+   */
+  depositAmountCents: number | null;
+  /**
+   * @minimum 2
+   * @maximum 60
+   * @nullable
+   */
+  installmentCount: number | null;
+  /** @nullable */
+  workType: AdminFinanceProjectWorkType;
+  /** @nullable */
+  status: AdminFinanceProjectStatus;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  startDate: string | null;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  deliveryDate: string | null;
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  serviceDescription: string | null;
+  technicalReferences: AdminFinanceProjectTechnicalReferences;
+  notes: string;
+  active: boolean;
+  createdAt: string;
+  /** @minimum 0 */
+  receivedCents: number;
+  /** @minimum 0 */
+  outstandingCents: number;
+  details?: FinanceProjectDetails;
+}
+
+export type AdminFinanceEntryDirection =
+  (typeof AdminFinanceEntryDirection)[keyof typeof AdminFinanceEntryDirection];
+
+export const AdminFinanceEntryDirection = {
+  income: "income",
+  expense: "expense",
+} as const;
+
+export type AdminFinanceEntryCategory =
+  (typeof AdminFinanceEntryCategory)[keyof typeof AdminFinanceEntryCategory];
+
+export const AdminFinanceEntryCategory = {
+  deposit: "deposit",
+  balance: "balance",
+  installment: "installment",
+  monthly_fee: "monthly_fee",
+  facebook: "facebook",
+  google: "google",
+  replit: "replit",
+  canva: "canva",
+  hosting: "hosting",
+  domains: "domains",
+  software: "software",
+  administration: "administration",
+  accountant: "accountant",
+  consulting: "consulting",
+  equipment: "equipment",
+  research: "research",
+  other: "other",
+} as const;
+
+export interface AdminFinanceEntry {
+  id: string;
+  /** @nullable */
+  projectId: string | null;
+  /** @nullable */
+  projectName: string | null;
+  /** @nullable */
+  clientName: string | null;
+  direction: AdminFinanceEntryDirection;
+  category: AdminFinanceEntryCategory;
+  description: string;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  amountCents: number;
+  dueDate: string;
+  /** @nullable */
+  paidAt: string | null;
+  repeatMonthly: boolean;
+  createdAt: string;
+  details?: FinanceEntryDetails;
+}
+
+export interface AdminFinanceSummary {
+  /** @pattern ^\d{4}-(0[1-9]|1[0-2])$ */
+  month: string;
+  receivedCents: number;
+  expensesCents: number;
+  balanceCents: number;
+  outstandingCents: number;
+  overdueIncomeCents: number;
+  unpaidExpensesCents: number;
+}
+
+export interface AdminFinanceClient {
+  id: string;
+  name: string;
+  /** @nullable */
+  companyName: string | null;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
+  phone: string | null;
+  /** @nullable */
+  taxId: string | null;
+  /** @nullable */
+  address: string | null;
+  /** @nullable */
+  sector: string | null;
+  /** @nullable */
+  acquisitionSource: string | null;
+  /** @nullable */
+  status: string | null;
+  notes: string;
+  createdAt: string;
+  details?: FinanceClientDetails;
+}
+
+export interface AdminFinanceData {
+  summary: AdminFinanceSummary;
+  clients: AdminFinanceClient[];
+  projects: AdminFinanceProject[];
+  entries: AdminFinanceEntry[];
+}
+
+export interface FinanceLedgerSummary {
+  /** @pattern ^\d{4}-(0[1-9]|1[0-2])$ */
+  month: string;
+  /** @minimum 0 */
+  soldCents: number;
+  /** @minimum 0 */
+  receivedCents: number;
+  /** @minimum 0 */
+  spentCents: number;
+  openingBalancesCents: number;
+  cashBalanceCents: number;
+  /** @minimum 0 */
+  receivableCents: number;
+  /** @minimum 0 */
+  overdueCents: number;
+  managedMarginCents: number;
+  /** @minimum 0 */
+  monthSoldCents: number;
+  /** @minimum 0 */
+  monthReceivedCents: number;
+  /** @minimum 0 */
+  monthSpentCents: number;
+  monthCashFlowCents: number;
+}
+
+export type FinanceAccountAccountType =
+  (typeof FinanceAccountAccountType)[keyof typeof FinanceAccountAccountType];
+
+export const FinanceAccountAccountType = {
+  bank: "bank",
+  paypal: "paypal",
+  cash: "cash",
+  other: "other",
+} as const;
+
+export interface FinanceAccount {
+  id: string;
+  name: string;
+  accountType: FinanceAccountAccountType;
+  openingBalanceCents: number;
+  /** @nullable */
+  openingBalanceDate: string | null;
+  active: boolean;
+}
+
+export type FinanceLedgerObligationDirection =
+  (typeof FinanceLedgerObligationDirection)[keyof typeof FinanceLedgerObligationDirection];
+
+export const FinanceLedgerObligationDirection = {
+  income: "income",
+  expense: "expense",
+} as const;
+
+export interface FinanceLedgerObligation {
+  id: string;
+  direction: FinanceLedgerObligationDirection;
+  category: string;
+  description: string;
+  /** @minimum 1 */
+  amountCents: number;
+  /** @nullable */
+  dueDate: string | null;
+  /** @nullable */
+  clientId: string | null;
+  /** @nullable */
+  clientName: string | null;
+  /** @nullable */
+  projectId: string | null;
+  /** @nullable */
+  projectName: string | null;
+  /** @nullable */
+  supplierId: string | null;
+  sourceType: string;
+  /** @nullable */
+  sourceId: string | null;
+  /** @minimum 0 */
+  allocatedCents: number;
+  /** @minimum 0 */
+  remainingCents: number;
+  overdue: boolean;
+}
+
+export type FinanceLedgerMovementDirection =
+  (typeof FinanceLedgerMovementDirection)[keyof typeof FinanceLedgerMovementDirection];
+
+export const FinanceLedgerMovementDirection = {
+  income: "income",
+  expense: "expense",
+} as const;
+
+export interface FinanceLedgerMovementAllocation {
+  obligationId: string;
+  description: string;
+  /** @nullable */
+  dueDate: string | null;
+  /** @minimum 1 */
+  amountCents: number;
+}
+
+export interface FinanceLedgerMovement {
+  id: string;
+  movementDate: string;
+  direction: FinanceLedgerMovementDirection;
+  /** @minimum 1 */
+  amountCents: number;
+  /** @nullable */
+  accountId: string | null;
+  /** @nullable */
+  accountName: string | null;
+  /** @nullable */
+  paymentMethod: string | null;
+  historical: boolean;
+  note: string;
+  allocations: FinanceLedgerMovementAllocation[];
+}
+
+export type FinanceHistoricalCandidateSourceType =
+  (typeof FinanceHistoricalCandidateSourceType)[keyof typeof FinanceHistoricalCandidateSourceType];
+
+export const FinanceHistoricalCandidateSourceType = {
+  project_reported: "project_reported",
+  legacy_entry: "legacy_entry",
+} as const;
+
+export type FinanceHistoricalCandidateDirection =
+  (typeof FinanceHistoricalCandidateDirection)[keyof typeof FinanceHistoricalCandidateDirection];
+
+export const FinanceHistoricalCandidateDirection = {
+  income: "income",
+  expense: "expense",
+} as const;
+
+export interface FinanceHistoricalCandidate {
+  sourceType: FinanceHistoricalCandidateSourceType;
+  id: string;
+  direction: FinanceHistoricalCandidateDirection;
+  category: string;
+  description: string;
+  /** @minimum 1 */
+  suggestedAmountCents: number;
+  /** @nullable */
+  suggestedDate: string | null;
+  /** @nullable */
+  clientId: string | null;
+  /** @nullable */
+  clientName: string | null;
+  /** @nullable */
+  projectId: string | null;
+  /** @nullable */
+  projectName: string | null;
+}
+
+export interface FinanceClientBalance {
+  clientId: string;
+  clientName: string;
+  /** @minimum 0 */
+  soldCents: number;
+  /** @minimum 0 */
+  receivedCents: number;
+  /** @minimum 0 */
+  receivableCents: number;
+  /** @minimum 0 */
+  overdueCents: number;
+}
+
+export interface FinanceLedgerData {
+  summary: FinanceLedgerSummary;
+  accounts: FinanceAccount[];
+  obligations: FinanceLedgerObligation[];
+  movements: FinanceLedgerMovement[];
+  historicalCandidates: FinanceHistoricalCandidate[];
+  clientBalances: FinanceClientBalance[];
+}
+
+export type FinanceAccountInputAccountType =
+  (typeof FinanceAccountInputAccountType)[keyof typeof FinanceAccountInputAccountType];
+
+export const FinanceAccountInputAccountType = {
+  bank: "bank",
+  paypal: "paypal",
+  cash: "cash",
+  other: "other",
+} as const;
+
+export interface FinanceAccountInput {
+  /**
+   * @minLength 1
+   * @maxLength 120
+   */
+  name: string;
+  accountType: FinanceAccountInputAccountType;
+  /**
+   * @minimum -2147483647
+   * @maximum 2147483647
+   */
+  openingBalanceCents: number;
+  /** @nullable */
+  openingBalanceDate?: string | null;
+  /** @maxLength 2000 */
+  notes?: string;
+}
+
+export type FinanceObligationInputDirection =
+  (typeof FinanceObligationInputDirection)[keyof typeof FinanceObligationInputDirection];
+
+export const FinanceObligationInputDirection = {
+  income: "income",
+  expense: "expense",
+} as const;
+
+export interface FinanceObligationInput {
+  direction: FinanceObligationInputDirection;
+  /**
+   * @minLength 1
+   * @maxLength 60
+   */
+  category: string;
+  /**
+   * @minLength 1
+   * @maxLength 240
+   */
+  description: string;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  amountCents: number;
+  /** @nullable */
+  dueDate?: string | null;
+  /** @nullable */
+  clientId?: string | null;
+  /** @nullable */
+  projectId?: string | null;
+  /** @nullable */
+  supplierId?: string | null;
+}
+
+export interface FinanceMovementAllocationInput {
+  obligationId: string;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  amountCents: number;
+}
+
+export type FinanceMovementInputDirection =
+  (typeof FinanceMovementInputDirection)[keyof typeof FinanceMovementInputDirection];
+
+export const FinanceMovementInputDirection = {
+  income: "income",
+  expense: "expense",
+} as const;
+
+export type FinanceMovementInputCategory =
+  (typeof FinanceMovementInputCategory)[keyof typeof FinanceMovementInputCategory];
+
+export const FinanceMovementInputCategory = {
+  deposit: "deposit",
+  balance: "balance",
+  installment: "installment",
+  monthly_fee: "monthly_fee",
+  other: "other",
+} as const;
+
+export interface FinanceMovementInput {
+  movementDate: string;
+  direction: FinanceMovementInputDirection;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  amountCents: number;
+  accountId: string;
+  /** @nullable */
+  clientId?: string | null;
+  /** @nullable */
+  projectId?: string | null;
+  category?: FinanceMovementInputCategory;
+  /** @maxLength 100 */
+  paymentMethod?: string;
+  /** @maxLength 2000 */
+  note?: string;
+  /** @maxItems 100 */
+  allocations: FinanceMovementAllocationInput[];
+}
+
+export type FinanceReconciliationInputSourceType =
+  (typeof FinanceReconciliationInputSourceType)[keyof typeof FinanceReconciliationInputSourceType];
+
+export const FinanceReconciliationInputSourceType = {
+  project_reported: "project_reported",
+  legacy_entry: "legacy_entry",
+} as const;
+
+export interface FinanceReconciliationInput {
+  sourceType: FinanceReconciliationInputSourceType;
+  sourceId: string;
+  movementDate: string;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  amountCents: number;
+  accountId: string;
+  /** @maxLength 100 */
+  paymentMethod?: string;
+  /** @maxLength 2000 */
+  note?: string;
+}
+
+export interface FinanceClientInput {
+  /**
+   * @minLength 1
+   * @maxLength 160
+   */
+  name: string;
+  /**
+   * @maxLength 160
+   * @nullable
+   */
+  companyName?: string | null;
+  /**
+   * @maxLength 254
+   * @nullable
+   */
+  email?: string | null;
+  /**
+   * @maxLength 60
+   * @nullable
+   */
+  phone?: string | null;
+  /**
+   * @maxLength 40
+   * @nullable
+   */
+  taxId?: string | null;
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  address?: string | null;
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  sector?: string | null;
+  /**
+   * @maxLength 160
+   * @nullable
+   */
+  acquisitionSource?: string | null;
+  /**
+   * @maxLength 40
+   * @nullable
+   */
+  status?: string | null;
+  /** @maxLength 4000 */
+  notes?: string;
+  details?: FinanceClientDetails;
+}
+
+export interface FinanceClientUpdate {
+  /**
+   * @minLength 1
+   * @maxLength 160
+   */
+  name?: string;
+  /**
+   * @maxLength 160
+   * @nullable
+   */
+  companyName?: string | null;
+  /**
+   * @maxLength 254
+   * @nullable
+   */
+  email?: string | null;
+  /**
+   * @maxLength 60
+   * @nullable
+   */
+  phone?: string | null;
+  /**
+   * @maxLength 40
+   * @nullable
+   */
+  taxId?: string | null;
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  address?: string | null;
+  /**
+   * @maxLength 120
+   * @nullable
+   */
+  sector?: string | null;
+  /**
+   * @maxLength 160
+   * @nullable
+   */
+  acquisitionSource?: string | null;
+  /**
+   * @maxLength 40
+   * @nullable
+   */
+  status?: string | null;
+  /** @maxLength 4000 */
+  notes?: string;
+  details?: FinanceClientDetails;
+}
+
+export type FinanceProjectInputPaymentType =
+  (typeof FinanceProjectInputPaymentType)[keyof typeof FinanceProjectInputPaymentType];
+
+export const FinanceProjectInputPaymentType = {
+  single: "single",
+  advance: "advance",
+  installments: "installments",
+} as const;
+
+/**
+ * @nullable
+ */
+export type FinanceProjectInputWorkType =
+  | (typeof FinanceProjectInputWorkType)[keyof typeof FinanceProjectInputWorkType]
+  | null;
+
+export const FinanceProjectInputWorkType = {
+  website: "website",
+  web_app: "web_app",
+  management: "management",
+  ecommerce: "ecommerce",
+  ads: "ads",
+  seo: "seo",
+  other: "other",
+} as const;
+
+/**
+ * @nullable
+ */
+export type FinanceProjectInputStatus =
+  | (typeof FinanceProjectInputStatus)[keyof typeof FinanceProjectInputStatus]
+  | null;
+
+export const FinanceProjectInputStatus = {
+  waiting_deposit: "waiting_deposit",
+  in_progress: "in_progress",
+  in_review: "in_review",
+  delivered: "delivered",
+  closed: "closed",
+  cancelled: "cancelled",
+} as const;
+
+export type FinanceProjectInputTechnicalReferences = { [key: string]: unknown };
+
+export interface FinanceProjectInput {
+  clientId: string;
+  /**
+   * @minLength 1
+   * @maxLength 160
+   */
+  name: string;
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   */
+  totalAmountCents: number;
+  paymentType: FinanceProjectInputPaymentType;
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   * @nullable
+   */
+  depositAmountCents?: number | null;
+  /**
+   * @minimum 2
+   * @maximum 60
+   * @nullable
+   */
+  installmentCount?: number | null;
+  /** @nullable */
+  workType?: FinanceProjectInputWorkType;
+  /** @nullable */
+  status?: FinanceProjectInputStatus;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  startDate?: string | null;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  deliveryDate?: string | null;
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  serviceDescription?: string | null;
+  technicalReferences?: FinanceProjectInputTechnicalReferences;
+  /** @maxLength 4000 */
+  notes?: string;
+  details?: FinanceProjectDetails;
+}
+
+export type FinanceProjectUpdatePaymentType =
+  (typeof FinanceProjectUpdatePaymentType)[keyof typeof FinanceProjectUpdatePaymentType];
+
+export const FinanceProjectUpdatePaymentType = {
+  single: "single",
+  advance: "advance",
+  installments: "installments",
+} as const;
+
+/**
+ * @nullable
+ */
+export type FinanceProjectUpdateWorkType =
+  | (typeof FinanceProjectUpdateWorkType)[keyof typeof FinanceProjectUpdateWorkType]
+  | null;
+
+export const FinanceProjectUpdateWorkType = {
+  website: "website",
+  web_app: "web_app",
+  management: "management",
+  ecommerce: "ecommerce",
+  ads: "ads",
+  seo: "seo",
+  other: "other",
+} as const;
+
+/**
+ * @nullable
+ */
+export type FinanceProjectUpdateStatus =
+  | (typeof FinanceProjectUpdateStatus)[keyof typeof FinanceProjectUpdateStatus]
+  | null;
+
+export const FinanceProjectUpdateStatus = {
+  waiting_deposit: "waiting_deposit",
+  in_progress: "in_progress",
+  in_review: "in_review",
+  delivered: "delivered",
+  closed: "closed",
+  cancelled: "cancelled",
+} as const;
+
+export type FinanceProjectUpdateTechnicalReferences = {
+  [key: string]: unknown;
+};
+
+export interface FinanceProjectUpdate {
+  clientId?: string;
+  /**
+   * @minLength 1
+   * @maxLength 160
+   */
+  name?: string;
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   */
+  totalAmountCents?: number;
+  paymentType?: FinanceProjectUpdatePaymentType;
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   * @nullable
+   */
+  depositAmountCents?: number | null;
+  /**
+   * @minimum 2
+   * @maximum 60
+   * @nullable
+   */
+  installmentCount?: number | null;
+  /** @nullable */
+  workType?: FinanceProjectUpdateWorkType;
+  /** @nullable */
+  status?: FinanceProjectUpdateStatus;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  startDate?: string | null;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  deliveryDate?: string | null;
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  serviceDescription?: string | null;
+  technicalReferences?: FinanceProjectUpdateTechnicalReferences;
+  /** @maxLength 4000 */
+  notes?: string;
+  active?: boolean;
+  details?: FinanceProjectDetails;
+}
+
+export type FinanceEntryInputDirection =
+  (typeof FinanceEntryInputDirection)[keyof typeof FinanceEntryInputDirection];
+
+export const FinanceEntryInputDirection = {
+  income: "income",
+  expense: "expense",
+} as const;
+
+export type FinanceEntryInputCategory =
+  (typeof FinanceEntryInputCategory)[keyof typeof FinanceEntryInputCategory];
+
+export const FinanceEntryInputCategory = {
+  deposit: "deposit",
+  balance: "balance",
+  installment: "installment",
+  monthly_fee: "monthly_fee",
+  facebook: "facebook",
+  google: "google",
+  replit: "replit",
+  canva: "canva",
+  hosting: "hosting",
+  domains: "domains",
+  software: "software",
+  administration: "administration",
+  accountant: "accountant",
+  consulting: "consulting",
+  equipment: "equipment",
+  research: "research",
+  other: "other",
+} as const;
+
+export interface FinanceEntryInput {
+  /** @nullable */
+  projectId?: string | null;
+  direction: FinanceEntryInputDirection;
+  category: FinanceEntryInputCategory;
+  /**
+   * @minLength 1
+   * @maxLength 240
+   */
+  description: string;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  amountCents: number;
+  dueDate: string;
+  paid?: boolean;
+  repeatMonthly?: boolean;
+  details?: FinanceEntryDetails;
+}
+
+export type FinanceEntryUpdateCategory =
+  (typeof FinanceEntryUpdateCategory)[keyof typeof FinanceEntryUpdateCategory];
+
+export const FinanceEntryUpdateCategory = {
+  deposit: "deposit",
+  balance: "balance",
+  installment: "installment",
+  monthly_fee: "monthly_fee",
+  facebook: "facebook",
+  google: "google",
+  replit: "replit",
+  canva: "canva",
+  hosting: "hosting",
+  domains: "domains",
+  software: "software",
+  administration: "administration",
+  accountant: "accountant",
+  consulting: "consulting",
+  equipment: "equipment",
+  research: "research",
+  other: "other",
+} as const;
+
+export interface FinanceEntryUpdate {
+  category?: FinanceEntryUpdateCategory;
+  /**
+   * @minLength 1
+   * @maxLength 240
+   */
+  description?: string;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  amountCents?: number;
+  dueDate?: string;
+  repeatMonthly?: boolean;
+  paid?: boolean;
+  /** @nullable */
+  projectId?: string | null;
+  details?: FinanceEntryDetails;
+}
+
 export interface TrackingConfig {
   gtmId?: string;
   ga4Id?: string;
@@ -272,6 +2603,69 @@ export interface ContactResponse {
   notification?: ContactResponseNotification;
 }
 
+export type SiteControlRequestStatus =
+  (typeof SiteControlRequestStatus)[keyof typeof SiteControlRequestStatus];
+
+export const SiteControlRequestStatus = {
+  Nuova: "Nuova",
+  In_analisi: "In analisi",
+  Report_inviato: "Report inviato",
+  Cliente_acquisito: "Cliente acquisito",
+} as const;
+
+export interface SiteControlRequestStatusInput {
+  status: SiteControlRequestStatus;
+}
+
+export interface SiteControlRequestInput {
+  /**
+   * @minLength 3
+   * @maxLength 2048
+   */
+  siteUrl: string;
+  /**
+   * @minLength 2
+   * @maxLength 160
+   */
+  nomeAttivita: string;
+  /** @maxLength 254 */
+  email?: string;
+  /** @maxLength 30 */
+  whatsapp?: string;
+  authorization: boolean;
+  privacyAccepted: boolean;
+  /** @maxLength 200 */
+  honeypot?: string;
+}
+
+export interface SiteControlRequestReceipt {
+  success: boolean;
+  message: string;
+}
+
+export type AdminSiteControlRequestNotification =
+  (typeof AdminSiteControlRequestNotification)[keyof typeof AdminSiteControlRequestNotification];
+
+export const AdminSiteControlRequestNotification = {
+  sent: "sent",
+  pending: "pending",
+} as const;
+
+export interface AdminSiteControlRequest {
+  id: string;
+  siteUrl: string;
+  nomeAttivita: string;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
+  whatsapp: string | null;
+  authorization: boolean;
+  privacyAccepted: boolean;
+  status: SiteControlRequestStatus;
+  notification: AdminSiteControlRequestNotification;
+  createdAt: string;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -288,3 +2682,56 @@ export const GetAdminOverviewDays = {
   NUMBER_30: 30,
   NUMBER_90: 90,
 } as const;
+
+export type ListAdminSiteControlRequestsParams = {
+  status?: SiteControlRequestStatus;
+};
+
+export type GetFinanceScheduleParams = {
+  /**
+   * @pattern ^\d{4}-(0[1-9]|1[0-2])$
+   */
+  month: string;
+};
+
+export type ExportFinanceParams = {
+  format?: ExportFinanceFormat;
+};
+
+export type ExportFinanceFormat =
+  (typeof ExportFinanceFormat)[keyof typeof ExportFinanceFormat];
+
+export const ExportFinanceFormat = {
+  csv: "csv",
+  xlsx: "xlsx",
+} as const;
+
+export type GetFinanceReportsParams = {
+  periodType: GetFinanceReportsPeriodType;
+  /**
+   * @pattern ^\d{4}(-\d{2})?$
+   */
+  period: string;
+};
+
+export type GetFinanceReportsPeriodType =
+  (typeof GetFinanceReportsPeriodType)[keyof typeof GetFinanceReportsPeriodType];
+
+export const GetFinanceReportsPeriodType = {
+  month: "month",
+  year: "year",
+} as const;
+
+export type GetAdminFinanceParams = {
+  /**
+   * @pattern ^\d{4}-(0[1-9]|1[0-2])$
+   */
+  month: string;
+};
+
+export type GetFinanceLedgerParams = {
+  /**
+   * @pattern ^\d{4}-(0[1-9]|1[0-2])$
+   */
+  month: string;
+};

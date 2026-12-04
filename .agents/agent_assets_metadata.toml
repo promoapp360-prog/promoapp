@@ -189,3 +189,59 @@ mtime_ms = 1791446583419
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:1e928345-517c-4655-a8b3-671a62144970/5511fa65-6f2a-4449-85ed-76244cc8f690/28433c2c-922c-482c-b768-60e3f0596ec7"
 storage_version_token = "1791446776982223"
 content_type = "text/html"
+
+[[outputs]]
+id = "ra4LGtobKIwN0ENd3CqyK"
+uri = "file://generated-artifacts/promoapp-finance-transfer.json"
+type = "unspecified"
+title = "File per trasferire la contabilità PromoApp"
+description = "Contiene 17 clienti, 18 schede lavoro e 4 canoni dal database di sviluppo. Non contiene movimenti di incasso inventati."
+logical_id = "fbc580fc-c64b-40cb-b95c-03ab052e0fbc"
+content_hash = "sha256:5e207f0bbeb190ebe3fd400d21f19db902c483776eea44cff60b2b426a709c8f"
+size = 29355
+mtime_ms = 1795724323841
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:1e928345-517c-4655-a8b3-671a62144970/fbc580fc-c64b-40cb-b95c-03ab052e0fbc/812a3675-a344-44f4-9887-a872edb9ae05"
+storage_version_token = "1795724546103251"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "QLgeC4617kpzEgyuTia6V"
+uri = "file://generated-artifacts/finance-development-pre-migration.json"
+type = "unspecified"
+title = "Esportazione contabile PromoApp - sviluppo"
+description = "Esportazione in sola lettura dei dati contabili esistenti prima della migrazione. Contiene dati interni di clienti, lavori e movimenti."
+logical_id = "19c73369-45ee-4519-b694-d286db459b42"
+content_hash = "sha256:80c3db51995911177d039e74d810e0ec1f072e18d490bb1c13613b0b4e1dbaf1"
+size = 70513
+mtime_ms = 1795779834610
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:1e928345-517c-4655-a8b3-671a62144970/19c73369-45ee-4519-b694-d286db459b42/25ee9f25-40a7-48da-844f-e8670a6f274f"
+storage_version_token = "1795779835262647"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "cj_BLNYcwsyXptpF2RsBI"
+uri = "file://generated-artifacts/finance-production-pre-migration.json"
+type = "unspecified"
+title = "Esportazione contabile PromoApp - produzione"
+description = "Esportazione in sola lettura dei dati contabili esistenti prima della migrazione. Contiene dati interni di clienti, lavori e movimenti."
+logical_id = "8edfe802-2733-4b5b-b1d8-3ac4480ebd00"
+content_hash = "sha256:162d5efea96138583ffed660565ec61b4b1e7c44fe722a678fbc7116cffa56eb"
+size = 80950
+mtime_ms = 1795779848682
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:1e928345-517c-4655-a8b3-671a62144970/8edfe802-2733-4b5b-b1d8-3ac4480ebd00/fafec7b0-04c5-4987-b55e-221e0a9b21e7"
+storage_version_token = "1795779849107382"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "Lp8RVaVsJTWut5POZJZ0Z"
+uri = "file://generated-artifacts/finance-development-pre-fase-2.json"
+type = "unspecified"
+title = "Esportazione contabile PromoApp - prima della Fase 2"
+description = "Esportazione in sola lettura dell'archivio di sviluppo, prima delle modifiche alla struttura delle scadenze. Contiene dati interni contabili."
+logical_id = "45d1d221-ca26-4ba6-83cb-5cdd06758b19"
+content_hash = "sha256:11a8130a93f0bba9cae0bd5a906908b018e1223061482e172f1abeab4cab357f"
+size = 78675
+mtime_ms = 1795780521578
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:1e928345-517c-4655-a8b3-671a62144970/45d1d221-ca26-4ba6-83cb-5cdd06758b19/9ab4aec7-d46c-48a2-917f-9752144e4762"
+storage_version_token = "1795780522112605"
+content_type = "application/octet-stream"

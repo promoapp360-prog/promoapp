@@ -147,6 +147,4093 @@ export const DeleteAdminReviewParams = zod.object({
   id: zod.coerce.string(),
 });
 
+/**
+ * @summary Elenca le richieste di controllo sito
+ */
+export const ListAdminSiteControlRequestsQueryParams = zod.object({
+  status: zod
+    .enum(["Nuova", "In analisi", "Report inviato", "Cliente acquisito"])
+    .optional(),
+});
+
+export const ListAdminSiteControlRequestsResponseItem = zod.object({
+  id: zod.string().uuid(),
+  siteUrl: zod.string(),
+  nomeAttivita: zod.string(),
+  email: zod.string().nullable(),
+  whatsapp: zod.string().nullable(),
+  authorization: zod.boolean(),
+  privacyAccepted: zod.boolean(),
+  status: zod.enum([
+    "Nuova",
+    "In analisi",
+    "Report inviato",
+    "Cliente acquisito",
+  ]),
+  notification: zod.enum(["sent", "pending"]),
+  createdAt: zod.coerce.date(),
+});
+export const ListAdminSiteControlRequestsResponse = zod.array(
+  ListAdminSiteControlRequestsResponseItem,
+);
+
+export const UpdateAdminSiteControlRequestParams = zod.object({
+  id: zod.coerce.string().uuid(),
+});
+
+export const UpdateAdminSiteControlRequestBody = zod.object({
+  status: zod.enum([
+    "Nuova",
+    "In analisi",
+    "Report inviato",
+    "Cliente acquisito",
+  ]),
+});
+
+export const UpdateAdminSiteControlRequestResponse = zod.object({
+  id: zod.string().uuid(),
+  siteUrl: zod.string(),
+  nomeAttivita: zod.string(),
+  email: zod.string().nullable(),
+  whatsapp: zod.string().nullable(),
+  authorization: zod.boolean(),
+  privacyAccepted: zod.boolean(),
+  status: zod.enum([
+    "Nuova",
+    "In analisi",
+    "Report inviato",
+    "Cliente acquisito",
+  ]),
+  notification: zod.enum(["sent", "pending"]),
+  createdAt: zod.coerce.date(),
+});
+
+export const getFinanceWorkspaceResponseRecurringItemCategoryMax = 60;
+
+export const getFinanceWorkspaceResponseRecurringItemDescriptionMax = 240;
+
+export const getFinanceWorkspaceResponseRecurringItemAmountCentsMax = 2147483647;
+export const getFinanceWorkspaceResponseRecurringItemAmountCentsMultipleOf = 1;
+
+export const getFinanceWorkspaceResponseRecurringItemStartDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const getFinanceWorkspaceResponseRecurringItemNextDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const getFinanceWorkspaceResponseRecurringItemEndDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const getFinanceWorkspaceResponseRecurringItemIntervalMonthsMax = 12;
+export const getFinanceWorkspaceResponseRecurringItemIntervalMonthsMultipleOf = 1;
+
+export const GetFinanceWorkspaceResponse = zod.object({
+  recurring: zod.array(
+    zod.object({
+      id: zod.string().uuid().optional(),
+      projectId: zod.string().uuid().nullish(),
+      clientId: zod.string().uuid().nullish(),
+      direction: zod.enum(["income", "expense"]),
+      category: zod
+        .string()
+        .max(getFinanceWorkspaceResponseRecurringItemCategoryMax),
+      description: zod
+        .string()
+        .min(1)
+        .max(getFinanceWorkspaceResponseRecurringItemDescriptionMax),
+      amountCents: zod
+        .number()
+        .min(1)
+        .max(getFinanceWorkspaceResponseRecurringItemAmountCentsMax)
+        .multipleOf(
+          getFinanceWorkspaceResponseRecurringItemAmountCentsMultipleOf,
+        ),
+      startDate: zod
+        .string()
+        .regex(getFinanceWorkspaceResponseRecurringItemStartDateRegExp)
+        .nullish(),
+      nextDate: zod
+        .string()
+        .regex(getFinanceWorkspaceResponseRecurringItemNextDateRegExp)
+        .nullish(),
+      endDate: zod
+        .string()
+        .regex(getFinanceWorkspaceResponseRecurringItemEndDateRegExp)
+        .nullish(),
+      intervalMonths: zod
+        .number()
+        .min(1)
+        .max(getFinanceWorkspaceResponseRecurringItemIntervalMonthsMax)
+        .multipleOf(
+          getFinanceWorkspaceResponseRecurringItemIntervalMonthsMultipleOf,
+        ),
+      state: zod.enum(["active", "potential", "suspended"]),
+    }),
+  ),
+  history: zod.array(
+    zod.object({
+      id: zod.string(),
+      entityType: zod.string(),
+      entityId: zod.string(),
+      actor: zod.string(),
+      reason: zod.string(),
+      before: zod.record(zod.string(), zod.unknown()).nullish(),
+      after: zod.record(zod.string(), zod.unknown()).nullish(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  suppliers: zod.array(
+    zod.object({
+      id: zod.string().uuid(),
+      name: zod.string(),
+      category: zod.enum([
+        "advertising",
+        "hosting",
+        "software",
+        "domains",
+        "professional",
+        "administration",
+        "equipment",
+        "other",
+      ]),
+      taxId: zod.string().nullable(),
+      address: zod.string().nullable(),
+      email: zod.string().email().nullable(),
+      website: zod.string().nullable(),
+      notes: zod.string(),
+      active: zod.boolean(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  warnings: zod.array(zod.string()),
+});
+
+export const saveFinanceRecurringBodyCategoryMax = 60;
+
+export const saveFinanceRecurringBodyDescriptionMax = 240;
+
+export const saveFinanceRecurringBodyAmountCentsMax = 2147483647;
+export const saveFinanceRecurringBodyAmountCentsMultipleOf = 1;
+
+export const saveFinanceRecurringBodyStartDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const saveFinanceRecurringBodyNextDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const saveFinanceRecurringBodyEndDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const saveFinanceRecurringBodyIntervalMonthsMax = 12;
+export const saveFinanceRecurringBodyIntervalMonthsMultipleOf = 1;
+
+export const SaveFinanceRecurringBody = zod.object({
+  id: zod.string().uuid().optional(),
+  projectId: zod.string().uuid().nullish(),
+  clientId: zod.string().uuid().nullish(),
+  direction: zod.enum(["income", "expense"]),
+  category: zod.string().max(saveFinanceRecurringBodyCategoryMax),
+  description: zod.string().min(1).max(saveFinanceRecurringBodyDescriptionMax),
+  amountCents: zod
+    .number()
+    .min(1)
+    .max(saveFinanceRecurringBodyAmountCentsMax)
+    .multipleOf(saveFinanceRecurringBodyAmountCentsMultipleOf),
+  startDate: zod
+    .string()
+    .regex(saveFinanceRecurringBodyStartDateRegExp)
+    .nullish(),
+  nextDate: zod
+    .string()
+    .regex(saveFinanceRecurringBodyNextDateRegExp)
+    .nullish(),
+  endDate: zod.string().regex(saveFinanceRecurringBodyEndDateRegExp).nullish(),
+  intervalMonths: zod
+    .number()
+    .min(1)
+    .max(saveFinanceRecurringBodyIntervalMonthsMax)
+    .multipleOf(saveFinanceRecurringBodyIntervalMonthsMultipleOf),
+  state: zod.enum(["active", "potential", "suspended"]),
+});
+
+export const GenerateFinanceRecurringParams = zod.object({
+  id: zod.coerce.string().uuid(),
+});
+
+export const generateFinanceRecurringBodyDueDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+
+export const GenerateFinanceRecurringBody = zod.object({
+  dueDate: zod.string().regex(generateFinanceRecurringBodyDueDateRegExp),
+});
+
+export const listFinanceQuotesResponseQuotesItemIssuedOnRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const listFinanceQuotesResponseQuotesItemValidUntilRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const listFinanceQuotesResponseQuotesItemTotalAmountCentsMin = 0;
+export const listFinanceQuotesResponseQuotesItemTotalAmountCentsMultipleOf = 1;
+
+export const listFinanceQuotesResponseQuotesItemItemsItemPositionMin = 0;
+export const listFinanceQuotesResponseQuotesItemItemsItemPositionMultipleOf = 1;
+
+export const listFinanceQuotesResponseQuotesItemItemsItemQuantityMin = 0.001;
+export const listFinanceQuotesResponseQuotesItemItemsItemQuantityMax = 100000;
+
+export const listFinanceQuotesResponseQuotesItemItemsItemUnitPriceCentsMin = 0;
+export const listFinanceQuotesResponseQuotesItemItemsItemUnitPriceCentsMax = 2147483647;
+export const listFinanceQuotesResponseQuotesItemItemsItemUnitPriceCentsMultipleOf = 1;
+
+export const listFinanceQuotesResponseQuotesItemItemsItemTotalCentsMin = 0;
+export const listFinanceQuotesResponseQuotesItemItemsItemTotalCentsMax = 2147483647;
+export const listFinanceQuotesResponseQuotesItemItemsItemTotalCentsMultipleOf = 1;
+
+export const ListFinanceQuotesResponse = zod.object({
+  quotes: zod.array(
+    zod.object({
+      id: zod.string().uuid(),
+      clientId: zod.string().uuid(),
+      clientName: zod.string(),
+      companyName: zod.string().nullable(),
+      clientEmail: zod.string().nullable(),
+      clientPhone: zod.string().nullable(),
+      clientTaxId: zod.string().nullable(),
+      clientAddress: zod.string().nullable(),
+      number: zod.string(),
+      issuedOn: zod
+        .string()
+        .regex(listFinanceQuotesResponseQuotesItemIssuedOnRegExp),
+      validUntil: zod
+        .string()
+        .regex(listFinanceQuotesResponseQuotesItemValidUntilRegExp)
+        .nullable(),
+      status: zod.enum(["draft", "sent", "accepted", "rejected", "expired"]),
+      totalAmountCents: zod
+        .number()
+        .min(listFinanceQuotesResponseQuotesItemTotalAmountCentsMin)
+        .multipleOf(
+          listFinanceQuotesResponseQuotesItemTotalAmountCentsMultipleOf,
+        ),
+      notes: zod.string(),
+      items: zod.array(
+        zod.object({
+          id: zod.string().uuid(),
+          position: zod
+            .number()
+            .min(listFinanceQuotesResponseQuotesItemItemsItemPositionMin)
+            .multipleOf(
+              listFinanceQuotesResponseQuotesItemItemsItemPositionMultipleOf,
+            ),
+          description: zod.string(),
+          quantity: zod
+            .number()
+            .min(listFinanceQuotesResponseQuotesItemItemsItemQuantityMin)
+            .max(listFinanceQuotesResponseQuotesItemItemsItemQuantityMax),
+          unitPriceCents: zod
+            .number()
+            .min(listFinanceQuotesResponseQuotesItemItemsItemUnitPriceCentsMin)
+            .max(listFinanceQuotesResponseQuotesItemItemsItemUnitPriceCentsMax)
+            .multipleOf(
+              listFinanceQuotesResponseQuotesItemItemsItemUnitPriceCentsMultipleOf,
+            ),
+          totalCents: zod
+            .number()
+            .min(listFinanceQuotesResponseQuotesItemItemsItemTotalCentsMin)
+            .max(listFinanceQuotesResponseQuotesItemItemsItemTotalCentsMax)
+            .multipleOf(
+              listFinanceQuotesResponseQuotesItemItemsItemTotalCentsMultipleOf,
+            ),
+        }),
+      ),
+      projectId: zod.string().uuid().nullable(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+});
+
+export const createFinanceQuoteBodyIssuedOnRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const createFinanceQuoteBodyValidUntilRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const createFinanceQuoteBodyNotesMax = 4000;
+
+export const createFinanceQuoteBodyItemsItemDescriptionMax = 240;
+
+export const createFinanceQuoteBodyItemsItemQuantityMin = 0.001;
+export const createFinanceQuoteBodyItemsItemQuantityMax = 100000;
+
+export const createFinanceQuoteBodyItemsItemUnitPriceCentsMin = 0;
+export const createFinanceQuoteBodyItemsItemUnitPriceCentsMax = 2147483647;
+export const createFinanceQuoteBodyItemsItemUnitPriceCentsMultipleOf = 1;
+
+export const createFinanceQuoteBodyItemsMax = 60;
+
+export const CreateFinanceQuoteBody = zod.object({
+  clientId: zod.string().uuid(),
+  issuedOn: zod.string().regex(createFinanceQuoteBodyIssuedOnRegExp),
+  validUntil: zod
+    .string()
+    .regex(createFinanceQuoteBodyValidUntilRegExp)
+    .nullish(),
+  notes: zod.string().max(createFinanceQuoteBodyNotesMax).optional(),
+  items: zod
+    .array(
+      zod.object({
+        description: zod
+          .string()
+          .min(1)
+          .max(createFinanceQuoteBodyItemsItemDescriptionMax),
+        quantity: zod
+          .number()
+          .min(createFinanceQuoteBodyItemsItemQuantityMin)
+          .max(createFinanceQuoteBodyItemsItemQuantityMax),
+        unitPriceCents: zod
+          .number()
+          .min(createFinanceQuoteBodyItemsItemUnitPriceCentsMin)
+          .max(createFinanceQuoteBodyItemsItemUnitPriceCentsMax)
+          .multipleOf(createFinanceQuoteBodyItemsItemUnitPriceCentsMultipleOf),
+      }),
+    )
+    .min(1)
+    .max(createFinanceQuoteBodyItemsMax),
+});
+
+export const UpdateFinanceQuoteParams = zod.object({
+  id: zod.coerce.string().uuid(),
+});
+
+export const updateFinanceQuoteBodyValidUntilRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const updateFinanceQuoteBodyNotesMax = 4000;
+
+export const updateFinanceQuoteBodyItemsItemDescriptionMax = 240;
+
+export const updateFinanceQuoteBodyItemsItemQuantityMin = 0.001;
+export const updateFinanceQuoteBodyItemsItemQuantityMax = 100000;
+
+export const updateFinanceQuoteBodyItemsItemUnitPriceCentsMin = 0;
+export const updateFinanceQuoteBodyItemsItemUnitPriceCentsMax = 2147483647;
+export const updateFinanceQuoteBodyItemsItemUnitPriceCentsMultipleOf = 1;
+
+export const updateFinanceQuoteBodyItemsMax = 60;
+
+export const UpdateFinanceQuoteBody = zod.object({
+  clientId: zod.string().uuid().optional(),
+  validUntil: zod
+    .string()
+    .regex(updateFinanceQuoteBodyValidUntilRegExp)
+    .nullish(),
+  notes: zod.string().max(updateFinanceQuoteBodyNotesMax).optional(),
+  items: zod
+    .array(
+      zod.object({
+        description: zod
+          .string()
+          .min(1)
+          .max(updateFinanceQuoteBodyItemsItemDescriptionMax),
+        quantity: zod
+          .number()
+          .min(updateFinanceQuoteBodyItemsItemQuantityMin)
+          .max(updateFinanceQuoteBodyItemsItemQuantityMax),
+        unitPriceCents: zod
+          .number()
+          .min(updateFinanceQuoteBodyItemsItemUnitPriceCentsMin)
+          .max(updateFinanceQuoteBodyItemsItemUnitPriceCentsMax)
+          .multipleOf(updateFinanceQuoteBodyItemsItemUnitPriceCentsMultipleOf),
+      }),
+    )
+    .min(1)
+    .max(updateFinanceQuoteBodyItemsMax)
+    .optional(),
+});
+
+export const updateFinanceQuoteResponseIssuedOnRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const updateFinanceQuoteResponseValidUntilRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const updateFinanceQuoteResponseTotalAmountCentsMin = 0;
+export const updateFinanceQuoteResponseTotalAmountCentsMultipleOf = 1;
+
+export const updateFinanceQuoteResponseItemsItemPositionMin = 0;
+export const updateFinanceQuoteResponseItemsItemPositionMultipleOf = 1;
+
+export const updateFinanceQuoteResponseItemsItemQuantityMin = 0.001;
+export const updateFinanceQuoteResponseItemsItemQuantityMax = 100000;
+
+export const updateFinanceQuoteResponseItemsItemUnitPriceCentsMin = 0;
+export const updateFinanceQuoteResponseItemsItemUnitPriceCentsMax = 2147483647;
+export const updateFinanceQuoteResponseItemsItemUnitPriceCentsMultipleOf = 1;
+
+export const updateFinanceQuoteResponseItemsItemTotalCentsMin = 0;
+export const updateFinanceQuoteResponseItemsItemTotalCentsMax = 2147483647;
+export const updateFinanceQuoteResponseItemsItemTotalCentsMultipleOf = 1;
+
+export const UpdateFinanceQuoteResponse = zod.object({
+  id: zod.string().uuid(),
+  clientId: zod.string().uuid(),
+  clientName: zod.string(),
+  companyName: zod.string().nullable(),
+  clientEmail: zod.string().nullable(),
+  clientPhone: zod.string().nullable(),
+  clientTaxId: zod.string().nullable(),
+  clientAddress: zod.string().nullable(),
+  number: zod.string(),
+  issuedOn: zod.string().regex(updateFinanceQuoteResponseIssuedOnRegExp),
+  validUntil: zod
+    .string()
+    .regex(updateFinanceQuoteResponseValidUntilRegExp)
+    .nullable(),
+  status: zod.enum(["draft", "sent", "accepted", "rejected", "expired"]),
+  totalAmountCents: zod
+    .number()
+    .min(updateFinanceQuoteResponseTotalAmountCentsMin)
+    .multipleOf(updateFinanceQuoteResponseTotalAmountCentsMultipleOf),
+  notes: zod.string(),
+  items: zod.array(
+    zod.object({
+      id: zod.string().uuid(),
+      position: zod
+        .number()
+        .min(updateFinanceQuoteResponseItemsItemPositionMin)
+        .multipleOf(updateFinanceQuoteResponseItemsItemPositionMultipleOf),
+      description: zod.string(),
+      quantity: zod
+        .number()
+        .min(updateFinanceQuoteResponseItemsItemQuantityMin)
+        .max(updateFinanceQuoteResponseItemsItemQuantityMax),
+      unitPriceCents: zod
+        .number()
+        .min(updateFinanceQuoteResponseItemsItemUnitPriceCentsMin)
+        .max(updateFinanceQuoteResponseItemsItemUnitPriceCentsMax)
+        .multipleOf(
+          updateFinanceQuoteResponseItemsItemUnitPriceCentsMultipleOf,
+        ),
+      totalCents: zod
+        .number()
+        .min(updateFinanceQuoteResponseItemsItemTotalCentsMin)
+        .max(updateFinanceQuoteResponseItemsItemTotalCentsMax)
+        .multipleOf(updateFinanceQuoteResponseItemsItemTotalCentsMultipleOf),
+    }),
+  ),
+  projectId: zod.string().uuid().nullable(),
+  createdAt: zod.coerce.date(),
+});
+
+export const UpdateFinanceQuoteStatusParams = zod.object({
+  id: zod.coerce.string().uuid(),
+});
+
+export const UpdateFinanceQuoteStatusBody = zod.object({
+  status: zod.enum(["draft", "sent", "rejected"]),
+});
+
+export const updateFinanceQuoteStatusResponseIssuedOnRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const updateFinanceQuoteStatusResponseValidUntilRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const updateFinanceQuoteStatusResponseTotalAmountCentsMin = 0;
+export const updateFinanceQuoteStatusResponseTotalAmountCentsMultipleOf = 1;
+
+export const updateFinanceQuoteStatusResponseItemsItemPositionMin = 0;
+export const updateFinanceQuoteStatusResponseItemsItemPositionMultipleOf = 1;
+
+export const updateFinanceQuoteStatusResponseItemsItemQuantityMin = 0.001;
+export const updateFinanceQuoteStatusResponseItemsItemQuantityMax = 100000;
+
+export const updateFinanceQuoteStatusResponseItemsItemUnitPriceCentsMin = 0;
+export const updateFinanceQuoteStatusResponseItemsItemUnitPriceCentsMax = 2147483647;
+export const updateFinanceQuoteStatusResponseItemsItemUnitPriceCentsMultipleOf = 1;
+
+export const updateFinanceQuoteStatusResponseItemsItemTotalCentsMin = 0;
+export const updateFinanceQuoteStatusResponseItemsItemTotalCentsMax = 2147483647;
+export const updateFinanceQuoteStatusResponseItemsItemTotalCentsMultipleOf = 1;
+
+export const UpdateFinanceQuoteStatusResponse = zod.object({
+  id: zod.string().uuid(),
+  clientId: zod.string().uuid(),
+  clientName: zod.string(),
+  companyName: zod.string().nullable(),
+  clientEmail: zod.string().nullable(),
+  clientPhone: zod.string().nullable(),
+  clientTaxId: zod.string().nullable(),
+  clientAddress: zod.string().nullable(),
+  number: zod.string(),
+  issuedOn: zod.string().regex(updateFinanceQuoteStatusResponseIssuedOnRegExp),
+  validUntil: zod
+    .string()
+    .regex(updateFinanceQuoteStatusResponseValidUntilRegExp)
+    .nullable(),
+  status: zod.enum(["draft", "sent", "accepted", "rejected", "expired"]),
+  totalAmountCents: zod
+    .number()
+    .min(updateFinanceQuoteStatusResponseTotalAmountCentsMin)
+    .multipleOf(updateFinanceQuoteStatusResponseTotalAmountCentsMultipleOf),
+  notes: zod.string(),
+  items: zod.array(
+    zod.object({
+      id: zod.string().uuid(),
+      position: zod
+        .number()
+        .min(updateFinanceQuoteStatusResponseItemsItemPositionMin)
+        .multipleOf(
+          updateFinanceQuoteStatusResponseItemsItemPositionMultipleOf,
+        ),
+      description: zod.string(),
+      quantity: zod
+        .number()
+        .min(updateFinanceQuoteStatusResponseItemsItemQuantityMin)
+        .max(updateFinanceQuoteStatusResponseItemsItemQuantityMax),
+      unitPriceCents: zod
+        .number()
+        .min(updateFinanceQuoteStatusResponseItemsItemUnitPriceCentsMin)
+        .max(updateFinanceQuoteStatusResponseItemsItemUnitPriceCentsMax)
+        .multipleOf(
+          updateFinanceQuoteStatusResponseItemsItemUnitPriceCentsMultipleOf,
+        ),
+      totalCents: zod
+        .number()
+        .min(updateFinanceQuoteStatusResponseItemsItemTotalCentsMin)
+        .max(updateFinanceQuoteStatusResponseItemsItemTotalCentsMax)
+        .multipleOf(
+          updateFinanceQuoteStatusResponseItemsItemTotalCentsMultipleOf,
+        ),
+    }),
+  ),
+  projectId: zod.string().uuid().nullable(),
+  createdAt: zod.coerce.date(),
+});
+
+export const ConvertFinanceQuoteToProjectParams = zod.object({
+  id: zod.coerce.string().uuid(),
+});
+
+export const convertFinanceQuoteToProjectBodyProjectNameMax = 160;
+
+export const convertFinanceQuoteToProjectBodyDepositAmountCentsMax = 2147483647;
+export const convertFinanceQuoteToProjectBodyDepositAmountCentsMultipleOf = 1;
+
+export const convertFinanceQuoteToProjectBodyInstallmentCountMin = 2;
+export const convertFinanceQuoteToProjectBodyInstallmentCountMax = 60;
+export const convertFinanceQuoteToProjectBodyInstallmentCountMultipleOf = 1;
+
+export const convertFinanceQuoteToProjectBodyStartDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const convertFinanceQuoteToProjectBodyDeliveryDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const convertFinanceQuoteToProjectBodyNotesMax = 4000;
+
+export const convertFinanceQuoteToProjectBodyInstallmentsItemDescriptionMax = 160;
+
+export const convertFinanceQuoteToProjectBodyInstallmentsItemAmountCentsMax = 2147483647;
+export const convertFinanceQuoteToProjectBodyInstallmentsItemAmountCentsMultipleOf = 1;
+
+export const convertFinanceQuoteToProjectBodyInstallmentsItemDueDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const convertFinanceQuoteToProjectBodyInstallmentsMax = 60;
+
+export const convertFinanceQuoteToProjectBodyRecurringDescriptionMax = 240;
+
+export const convertFinanceQuoteToProjectBodyRecurringAmountCentsMax = 2147483647;
+export const convertFinanceQuoteToProjectBodyRecurringAmountCentsMultipleOf = 1;
+
+export const convertFinanceQuoteToProjectBodyRecurringStartDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const convertFinanceQuoteToProjectBodyRecurringNextDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const convertFinanceQuoteToProjectBodyRecurringEndDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+
+export const ConvertFinanceQuoteToProjectBody = zod.object({
+  projectName: zod
+    .string()
+    .min(1)
+    .max(convertFinanceQuoteToProjectBodyProjectNameMax),
+  workType: zod.enum([
+    "website",
+    "web_app",
+    "management",
+    "ecommerce",
+    "ads",
+    "seo",
+    "other",
+  ]),
+  paymentType: zod.enum(["single", "advance", "installments"]),
+  depositAmountCents: zod
+    .number()
+    .min(1)
+    .max(convertFinanceQuoteToProjectBodyDepositAmountCentsMax)
+    .multipleOf(convertFinanceQuoteToProjectBodyDepositAmountCentsMultipleOf)
+    .nullable(),
+  installmentCount: zod
+    .number()
+    .min(convertFinanceQuoteToProjectBodyInstallmentCountMin)
+    .max(convertFinanceQuoteToProjectBodyInstallmentCountMax)
+    .multipleOf(convertFinanceQuoteToProjectBodyInstallmentCountMultipleOf)
+    .nullable(),
+  startDate: zod
+    .string()
+    .regex(convertFinanceQuoteToProjectBodyStartDateRegExp)
+    .nullable(),
+  deliveryDate: zod
+    .string()
+    .regex(convertFinanceQuoteToProjectBodyDeliveryDateRegExp)
+    .nullable(),
+  status: zod.enum([
+    "waiting_deposit",
+    "in_progress",
+    "in_review",
+    "delivered",
+    "closed",
+    "cancelled",
+  ]),
+  notes: zod.string().max(convertFinanceQuoteToProjectBodyNotesMax),
+  installments: zod
+    .array(
+      zod.object({
+        description: zod
+          .string()
+          .min(1)
+          .max(convertFinanceQuoteToProjectBodyInstallmentsItemDescriptionMax),
+        amountCents: zod
+          .number()
+          .min(1)
+          .max(convertFinanceQuoteToProjectBodyInstallmentsItemAmountCentsMax)
+          .multipleOf(
+            convertFinanceQuoteToProjectBodyInstallmentsItemAmountCentsMultipleOf,
+          ),
+        dueDate: zod
+          .string()
+          .regex(convertFinanceQuoteToProjectBodyInstallmentsItemDueDateRegExp)
+          .nullable(),
+      }),
+    )
+    .max(convertFinanceQuoteToProjectBodyInstallmentsMax),
+  recurring: zod
+    .object({
+      description: zod
+        .string()
+        .min(1)
+        .max(convertFinanceQuoteToProjectBodyRecurringDescriptionMax),
+      amountCents: zod
+        .number()
+        .min(1)
+        .max(convertFinanceQuoteToProjectBodyRecurringAmountCentsMax)
+        .multipleOf(
+          convertFinanceQuoteToProjectBodyRecurringAmountCentsMultipleOf,
+        ),
+      intervalMonths: zod.union([
+        zod.literal(1),
+        zod.literal(3),
+        zod.literal(6),
+        zod.literal(12),
+      ]),
+      startDate: zod
+        .string()
+        .regex(convertFinanceQuoteToProjectBodyRecurringStartDateRegExp),
+      nextDate: zod
+        .string()
+        .regex(convertFinanceQuoteToProjectBodyRecurringNextDateRegExp),
+      endDate: zod
+        .string()
+        .regex(convertFinanceQuoteToProjectBodyRecurringEndDateRegExp)
+        .nullable(),
+    })
+    .optional(),
+});
+
+export const getFinanceScheduleQueryMonthRegExp = new RegExp(
+  "^\\d{4}-(0[1-9]|1[0-2])$",
+);
+
+export const GetFinanceScheduleQueryParams = zod.object({
+  month: zod.coerce.string().regex(getFinanceScheduleQueryMonthRegExp),
+});
+
+export const getFinanceScheduleResponseMonthRegExp = new RegExp(
+  "^\\d{4}-(0[1-9]|1[0-2])$",
+);
+export const getFinanceScheduleResponseItemsItemDueDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const getFinanceScheduleResponseItemsItemAmountCentsMin = 0;
+export const getFinanceScheduleResponseItemsItemAmountCentsMax = 2147483647;
+export const getFinanceScheduleResponseItemsItemAmountCentsMultipleOf = 1;
+
+export const GetFinanceScheduleResponse = zod.object({
+  month: zod.string().regex(getFinanceScheduleResponseMonthRegExp),
+  items: zod.array(
+    zod.object({
+      id: zod.string(),
+      sourceType: zod.enum([
+        "installment",
+        "expense",
+        "recurring",
+        "delivery",
+        "manual",
+      ]),
+      dueDate: zod
+        .string()
+        .regex(getFinanceScheduleResponseItemsItemDueDateRegExp),
+      title: zod.string(),
+      clientName: zod.string().nullable(),
+      amountCents: zod
+        .number()
+        .min(getFinanceScheduleResponseItemsItemAmountCentsMin)
+        .max(getFinanceScheduleResponseItemsItemAmountCentsMax)
+        .multipleOf(getFinanceScheduleResponseItemsItemAmountCentsMultipleOf)
+        .nullable(),
+      status: zod.enum([
+        "open",
+        "partial",
+        "paid",
+        "planned",
+        "overdue",
+        "completed",
+      ]),
+      notes: zod.string(),
+    }),
+  ),
+});
+
+export const createFinanceManualReminderBodyTitleMax = 240;
+
+export const createFinanceManualReminderBodyDueDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const createFinanceManualReminderBodyNotesMax = 2000;
+
+export const CreateFinanceManualReminderBody = zod.object({
+  title: zod.string().min(1).max(createFinanceManualReminderBodyTitleMax),
+  dueDate: zod.string().regex(createFinanceManualReminderBodyDueDateRegExp),
+  clientId: zod.string().uuid().nullish(),
+  projectId: zod.string().uuid().nullish(),
+  notes: zod.string().max(createFinanceManualReminderBodyNotesMax).optional(),
+});
+
+export const UpdateFinanceManualReminderParams = zod.object({
+  id: zod.coerce.string().uuid(),
+});
+
+export const updateFinanceManualReminderBodyDueDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+
+export const UpdateFinanceManualReminderBody = zod.object({
+  dueDate: zod
+    .string()
+    .regex(updateFinanceManualReminderBodyDueDateRegExp)
+    .optional(),
+  completed: zod.boolean().optional(),
+});
+
+export const updateFinanceManualReminderResponseDueDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+
+export const UpdateFinanceManualReminderResponse = zod.object({
+  id: zod.string().uuid(),
+  title: zod.string(),
+  dueDate: zod.string().regex(updateFinanceManualReminderResponseDueDateRegExp),
+  clientId: zod.string().uuid().nullable(),
+  clientName: zod.string().nullable(),
+  projectId: zod.string().uuid().nullable(),
+  notes: zod.string(),
+  completed: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+
+export const GetFinanceReminderParams = zod.object({
+  id: zod.coerce.string().uuid(),
+});
+
+export const GetFinanceReminderResponse = zod.object({
+  text: zod.string(),
+});
+
+export const previewFinanceTransactionsBodyRowsItemReferenceMax = 200;
+
+export const previewFinanceTransactionsBodyRowsItemDateMax = 30;
+
+export const previewFinanceTransactionsBodyRowsItemSupplierMax = 160;
+
+export const previewFinanceTransactionsBodyRowsItemDescriptionMax = 240;
+
+export const previewFinanceTransactionsBodyRowsItemOriginalCentsMax = 2147483647;
+export const previewFinanceTransactionsBodyRowsItemOriginalCentsMultipleOf = 1;
+
+export const previewFinanceTransactionsBodyRowsItemEuroCentsMax = 2147483647;
+export const previewFinanceTransactionsBodyRowsItemEuroCentsMultipleOf = 1;
+
+export const previewFinanceTransactionsBodyRowsMax = 500;
+
+export const PreviewFinanceTransactionsBody = zod.object({
+  rows: zod
+    .array(
+      zod.object({
+        reference: zod
+          .string()
+          .max(previewFinanceTransactionsBodyRowsItemReferenceMax),
+        date: zod
+          .string()
+          .max(previewFinanceTransactionsBodyRowsItemDateMax)
+          .nullable(),
+        supplier: zod
+          .string()
+          .max(previewFinanceTransactionsBodyRowsItemSupplierMax),
+        description: zod
+          .string()
+          .max(previewFinanceTransactionsBodyRowsItemDescriptionMax),
+        originalCents: zod
+          .number()
+          .min(1)
+          .max(previewFinanceTransactionsBodyRowsItemOriginalCentsMax)
+          .multipleOf(
+            previewFinanceTransactionsBodyRowsItemOriginalCentsMultipleOf,
+          )
+          .nullable(),
+        euroCents: zod
+          .number()
+          .min(1)
+          .max(previewFinanceTransactionsBodyRowsItemEuroCentsMax)
+          .multipleOf(previewFinanceTransactionsBodyRowsItemEuroCentsMultipleOf)
+          .nullable(),
+        currency: zod.enum(["EUR", "USD"]),
+      }),
+    )
+    .min(1)
+    .max(previewFinanceTransactionsBodyRowsMax),
+});
+
+export const PreviewFinanceTransactionsResponse = zod.object({
+  blocked: zod.boolean(),
+  rows: zod.array(
+    zod.object({
+      key: zod.string(),
+      name: zod.string(),
+      action: zod.enum(["create", "update", "unchanged", "review"]),
+      matchedClientId: zod.string().nullish(),
+      aliases: zod.array(zod.string()),
+      anomalies: zod.array(zod.string()),
+      proposed: zod.record(zod.string(), zod.unknown()).optional(),
+    }),
+  ),
+  warnings: zod.array(zod.string()),
+});
+
+/**
+ * @summary Trasferisce dati contabili solo in un archivio ancora vuoto
+ */
+export const transferDevelopmentFinanceBodyClientsItemIdentityKeyMax = 500;
+
+export const transferDevelopmentFinanceBodyClientsItemNameMax = 160;
+
+export const transferDevelopmentFinanceBodyClientsItemCompanyNameMax = 160;
+
+export const transferDevelopmentFinanceBodyClientsItemEmailMax = 254;
+
+export const transferDevelopmentFinanceBodyClientsItemPhoneMax = 60;
+
+export const transferDevelopmentFinanceBodyClientsItemNotesMax = 4000;
+
+export const transferDevelopmentFinanceBodyClientsItemCreatedAtRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}T");
+export const transferDevelopmentFinanceBodyClientsMax = 1000;
+
+export const transferDevelopmentFinanceBodyProjectsItemClientNameMax = 160;
+
+export const transferDevelopmentFinanceBodyProjectsItemNameMax = 160;
+
+export const transferDevelopmentFinanceBodyProjectsItemTotalAmountCentsMin = 0;
+export const transferDevelopmentFinanceBodyProjectsItemTotalAmountCentsMax = 2147483647;
+export const transferDevelopmentFinanceBodyProjectsItemTotalAmountCentsMultipleOf = 1;
+
+export const transferDevelopmentFinanceBodyProjectsItemDepositAmountCentsMin = 0;
+export const transferDevelopmentFinanceBodyProjectsItemDepositAmountCentsMax = 2147483647;
+export const transferDevelopmentFinanceBodyProjectsItemDepositAmountCentsMultipleOf = 1;
+
+export const transferDevelopmentFinanceBodyProjectsItemInstallmentCountMin = 2;
+export const transferDevelopmentFinanceBodyProjectsItemInstallmentCountMax = 60;
+export const transferDevelopmentFinanceBodyProjectsItemInstallmentCountMultipleOf = 1;
+
+export const transferDevelopmentFinanceBodyProjectsItemNotesMax = 4000;
+
+export const transferDevelopmentFinanceBodyProjectsItemCreatedAtRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}T");
+export const transferDevelopmentFinanceBodyProjectsMax = 5000;
+
+export const transferDevelopmentFinanceBodyRecurringItemCategoryMax = 60;
+
+export const transferDevelopmentFinanceBodyRecurringItemDescriptionMax = 240;
+
+export const transferDevelopmentFinanceBodyRecurringItemAmountCentsMax = 2147483647;
+export const transferDevelopmentFinanceBodyRecurringItemAmountCentsMultipleOf = 1;
+
+export const transferDevelopmentFinanceBodyRecurringItemStartDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const transferDevelopmentFinanceBodyRecurringItemNextDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const transferDevelopmentFinanceBodyRecurringItemIntervalMonthsMax = 12;
+export const transferDevelopmentFinanceBodyRecurringItemIntervalMonthsMultipleOf = 1;
+
+export const transferDevelopmentFinanceBodyRecurringItemAnchorDayMax = 31;
+export const transferDevelopmentFinanceBodyRecurringItemAnchorDayMultipleOf = 1;
+
+export const transferDevelopmentFinanceBodyRecurringItemCreatedAtRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}T");
+export const transferDevelopmentFinanceBodyRecurringMax = 5000;
+
+export const transferDevelopmentFinanceBodySuppliersItemNameMax = 160;
+
+export const transferDevelopmentFinanceBodySuppliersItemEmailMax = 254;
+
+export const transferDevelopmentFinanceBodySuppliersItemWebsiteMax = 2048;
+
+export const transferDevelopmentFinanceBodySuppliersItemNotesMax = 4000;
+
+export const transferDevelopmentFinanceBodySuppliersItemCreatedAtRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}T");
+export const transferDevelopmentFinanceBodySuppliersMax = 1000;
+
+export const TransferDevelopmentFinanceBody = zod.object({
+  transferId: zod.enum(["promoapp-dev-finance-2026-11"]),
+  sourceEnvironment: zod.enum(["development"]),
+  clients: zod
+    .array(
+      zod.object({
+        id: zod.string().uuid(),
+        identityKey: zod
+          .string()
+          .min(1)
+          .max(transferDevelopmentFinanceBodyClientsItemIdentityKeyMax),
+        name: zod
+          .string()
+          .min(1)
+          .max(transferDevelopmentFinanceBodyClientsItemNameMax),
+        companyName: zod
+          .string()
+          .max(transferDevelopmentFinanceBodyClientsItemCompanyNameMax)
+          .nullable(),
+        email: zod
+          .string()
+          .max(transferDevelopmentFinanceBodyClientsItemEmailMax)
+          .nullable(),
+        phone: zod
+          .string()
+          .max(transferDevelopmentFinanceBodyClientsItemPhoneMax)
+          .nullable(),
+        notes: zod
+          .string()
+          .max(transferDevelopmentFinanceBodyClientsItemNotesMax),
+        details: zod.record(zod.string(), zod.unknown()),
+        createdAt: zod
+          .string()
+          .regex(transferDevelopmentFinanceBodyClientsItemCreatedAtRegExp),
+      }),
+    )
+    .max(transferDevelopmentFinanceBodyClientsMax),
+  projects: zod
+    .array(
+      zod.object({
+        id: zod.string().uuid(),
+        clientId: zod.string().uuid(),
+        clientName: zod
+          .string()
+          .max(transferDevelopmentFinanceBodyProjectsItemClientNameMax),
+        name: zod
+          .string()
+          .min(1)
+          .max(transferDevelopmentFinanceBodyProjectsItemNameMax),
+        totalAmountCents: zod
+          .number()
+          .min(transferDevelopmentFinanceBodyProjectsItemTotalAmountCentsMin)
+          .max(transferDevelopmentFinanceBodyProjectsItemTotalAmountCentsMax)
+          .multipleOf(
+            transferDevelopmentFinanceBodyProjectsItemTotalAmountCentsMultipleOf,
+          ),
+        paymentType: zod.enum(["single", "advance", "installments"]),
+        depositAmountCents: zod
+          .number()
+          .min(transferDevelopmentFinanceBodyProjectsItemDepositAmountCentsMin)
+          .max(transferDevelopmentFinanceBodyProjectsItemDepositAmountCentsMax)
+          .multipleOf(
+            transferDevelopmentFinanceBodyProjectsItemDepositAmountCentsMultipleOf,
+          )
+          .nullable(),
+        installmentCount: zod
+          .number()
+          .min(transferDevelopmentFinanceBodyProjectsItemInstallmentCountMin)
+          .max(transferDevelopmentFinanceBodyProjectsItemInstallmentCountMax)
+          .multipleOf(
+            transferDevelopmentFinanceBodyProjectsItemInstallmentCountMultipleOf,
+          )
+          .nullable(),
+        notes: zod
+          .string()
+          .max(transferDevelopmentFinanceBodyProjectsItemNotesMax),
+        active: zod.boolean(),
+        details: zod.record(zod.string(), zod.unknown()),
+        createdAt: zod
+          .string()
+          .regex(transferDevelopmentFinanceBodyProjectsItemCreatedAtRegExp),
+      }),
+    )
+    .max(transferDevelopmentFinanceBodyProjectsMax),
+  recurring: zod
+    .array(
+      zod.object({
+        id: zod.string().uuid(),
+        projectId: zod.string().uuid().nullable(),
+        clientId: zod.string().uuid().nullable(),
+        direction: zod.enum(["income", "expense"]),
+        category: zod
+          .string()
+          .max(transferDevelopmentFinanceBodyRecurringItemCategoryMax),
+        description: zod
+          .string()
+          .min(1)
+          .max(transferDevelopmentFinanceBodyRecurringItemDescriptionMax),
+        amountCents: zod
+          .number()
+          .min(1)
+          .max(transferDevelopmentFinanceBodyRecurringItemAmountCentsMax)
+          .multipleOf(
+            transferDevelopmentFinanceBodyRecurringItemAmountCentsMultipleOf,
+          ),
+        startDate: zod
+          .string()
+          .regex(transferDevelopmentFinanceBodyRecurringItemStartDateRegExp)
+          .nullable(),
+        nextDate: zod
+          .string()
+          .regex(transferDevelopmentFinanceBodyRecurringItemNextDateRegExp)
+          .nullable(),
+        intervalMonths: zod
+          .number()
+          .min(1)
+          .max(transferDevelopmentFinanceBodyRecurringItemIntervalMonthsMax)
+          .multipleOf(
+            transferDevelopmentFinanceBodyRecurringItemIntervalMonthsMultipleOf,
+          ),
+        anchorDay: zod
+          .number()
+          .min(1)
+          .max(transferDevelopmentFinanceBodyRecurringItemAnchorDayMax)
+          .multipleOf(
+            transferDevelopmentFinanceBodyRecurringItemAnchorDayMultipleOf,
+          )
+          .nullable(),
+        state: zod.enum(["active", "potential", "suspended"]),
+        createdAt: zod
+          .string()
+          .regex(transferDevelopmentFinanceBodyRecurringItemCreatedAtRegExp),
+      }),
+    )
+    .max(transferDevelopmentFinanceBodyRecurringMax),
+  suppliers: zod
+    .array(
+      zod.object({
+        id: zod.string().uuid(),
+        name: zod
+          .string()
+          .min(1)
+          .max(transferDevelopmentFinanceBodySuppliersItemNameMax),
+        category: zod.enum([
+          "advertising",
+          "hosting",
+          "software",
+          "domains",
+          "professional",
+          "administration",
+          "equipment",
+          "other",
+        ]),
+        email: zod
+          .string()
+          .max(transferDevelopmentFinanceBodySuppliersItemEmailMax)
+          .nullable(),
+        website: zod
+          .string()
+          .max(transferDevelopmentFinanceBodySuppliersItemWebsiteMax)
+          .nullable(),
+        notes: zod
+          .string()
+          .max(transferDevelopmentFinanceBodySuppliersItemNotesMax),
+        active: zod.boolean(),
+        createdAt: zod
+          .string()
+          .regex(transferDevelopmentFinanceBodySuppliersItemCreatedAtRegExp),
+      }),
+    )
+    .max(transferDevelopmentFinanceBodySuppliersMax),
+});
+
+export const GetFinanceImportPreviewResponse = zod.object({
+  blocked: zod.boolean(),
+  rows: zod.array(
+    zod.object({
+      key: zod.string(),
+      name: zod.string(),
+      action: zod.enum(["create", "update", "unchanged", "review"]),
+      matchedClientId: zod.string().nullish(),
+      aliases: zod.array(zod.string()),
+      anomalies: zod.array(zod.string()),
+      proposed: zod.record(zod.string(), zod.unknown()).optional(),
+    }),
+  ),
+  warnings: zod.array(zod.string()),
+});
+
+export const exportFinanceQueryFormatDefault = `csv`;
+
+export const ExportFinanceQueryParams = zod.object({
+  format: zod.enum(["csv", "xlsx"]).default(exportFinanceQueryFormatDefault),
+});
+
+export const getFinanceReportsQueryPeriodRegExp = new RegExp(
+  "^\\d{4}(-\\d{2})?$",
+);
+
+export const GetFinanceReportsQueryParams = zod.object({
+  periodType: zod.enum(["month", "year"]),
+  period: zod.coerce.string().regex(getFinanceReportsQueryPeriodRegExp),
+});
+
+export const getFinanceReportsResponseTotalsReceivedCentsMin = 0;
+export const getFinanceReportsResponseTotalsReceivedCentsMultipleOf = 1;
+
+export const getFinanceReportsResponseTotalsSpentCentsMin = 0;
+export const getFinanceReportsResponseTotalsSpentCentsMultipleOf = 1;
+
+export const getFinanceReportsResponseTotalsPeriodBalanceCentsMultipleOf = 1;
+
+export const getFinanceReportsResponseTotalsCashBalanceCentsMultipleOf = 1;
+
+export const getFinanceReportsResponseTotalsSoldCentsMin = 0;
+export const getFinanceReportsResponseTotalsSoldCentsMultipleOf = 1;
+
+export const getFinanceReportsResponseTotalsWithholdingCreditCentsMin = 0;
+export const getFinanceReportsResponseTotalsWithholdingCreditCentsMultipleOf = 1;
+
+export const getFinanceReportsResponseTotalsVatCentsMin = 0;
+export const getFinanceReportsResponseTotalsVatCentsMultipleOf = 1;
+
+export const getFinanceReportsResponseClientsItemSoldCentsMin = 0;
+export const getFinanceReportsResponseClientsItemSoldCentsMultipleOf = 1;
+
+export const getFinanceReportsResponseClientsItemReceivedCentsMin = 0;
+export const getFinanceReportsResponseClientsItemReceivedCentsMultipleOf = 1;
+
+export const getFinanceReportsResponseClientsItemReceivableCentsMin = 0;
+export const getFinanceReportsResponseClientsItemReceivableCentsMultipleOf = 1;
+
+export const getFinanceReportsResponseClientsItemDirectCostsCentsMin = 0;
+export const getFinanceReportsResponseClientsItemDirectCostsCentsMultipleOf = 1;
+
+export const getFinanceReportsResponseClientsItemMarginCentsMultipleOf = 1;
+
+export const getFinanceReportsResponseExpensesByCategoryItemAmountCentsMin = 0;
+export const getFinanceReportsResponseExpensesByCategoryItemAmountCentsMultipleOf = 1;
+
+export const getFinanceReportsResponseExpensesBySupplierItemAmountCentsMin = 0;
+export const getFinanceReportsResponseExpensesBySupplierItemAmountCentsMultipleOf = 1;
+
+export const GetFinanceReportsResponse = zod.object({
+  periodType: zod.enum(["month", "year"]),
+  period: zod.string(),
+  startDate: zod.coerce.date(),
+  endDate: zod.coerce.date(),
+  totals: zod.object({
+    receivedCents: zod
+      .number()
+      .min(getFinanceReportsResponseTotalsReceivedCentsMin)
+      .multipleOf(getFinanceReportsResponseTotalsReceivedCentsMultipleOf),
+    spentCents: zod
+      .number()
+      .min(getFinanceReportsResponseTotalsSpentCentsMin)
+      .multipleOf(getFinanceReportsResponseTotalsSpentCentsMultipleOf),
+    periodBalanceCents: zod
+      .number()
+      .multipleOf(getFinanceReportsResponseTotalsPeriodBalanceCentsMultipleOf),
+    cashBalanceCents: zod
+      .number()
+      .multipleOf(getFinanceReportsResponseTotalsCashBalanceCentsMultipleOf),
+    soldCents: zod
+      .number()
+      .min(getFinanceReportsResponseTotalsSoldCentsMin)
+      .multipleOf(getFinanceReportsResponseTotalsSoldCentsMultipleOf),
+    withholdingCreditCents: zod
+      .number()
+      .min(getFinanceReportsResponseTotalsWithholdingCreditCentsMin)
+      .multipleOf(
+        getFinanceReportsResponseTotalsWithholdingCreditCentsMultipleOf,
+      ),
+    vatCents: zod
+      .number()
+      .min(getFinanceReportsResponseTotalsVatCentsMin)
+      .multipleOf(getFinanceReportsResponseTotalsVatCentsMultipleOf),
+  }),
+  clients: zod.array(
+    zod.object({
+      clientId: zod.string().uuid(),
+      clientName: zod.string(),
+      soldCents: zod
+        .number()
+        .min(getFinanceReportsResponseClientsItemSoldCentsMin)
+        .multipleOf(getFinanceReportsResponseClientsItemSoldCentsMultipleOf),
+      receivedCents: zod
+        .number()
+        .min(getFinanceReportsResponseClientsItemReceivedCentsMin)
+        .multipleOf(
+          getFinanceReportsResponseClientsItemReceivedCentsMultipleOf,
+        ),
+      receivableCents: zod
+        .number()
+        .min(getFinanceReportsResponseClientsItemReceivableCentsMin)
+        .multipleOf(
+          getFinanceReportsResponseClientsItemReceivableCentsMultipleOf,
+        ),
+      directCostsCents: zod
+        .number()
+        .min(getFinanceReportsResponseClientsItemDirectCostsCentsMin)
+        .multipleOf(
+          getFinanceReportsResponseClientsItemDirectCostsCentsMultipleOf,
+        ),
+      marginCents: zod
+        .number()
+        .multipleOf(getFinanceReportsResponseClientsItemMarginCentsMultipleOf),
+    }),
+  ),
+  expensesByCategory: zod.array(
+    zod.object({
+      key: zod.string(),
+      label: zod.string(),
+      amountCents: zod
+        .number()
+        .min(getFinanceReportsResponseExpensesByCategoryItemAmountCentsMin)
+        .multipleOf(
+          getFinanceReportsResponseExpensesByCategoryItemAmountCentsMultipleOf,
+        ),
+    }),
+  ),
+  expensesBySupplier: zod.array(
+    zod.object({
+      key: zod.string(),
+      label: zod.string(),
+      amountCents: zod
+        .number()
+        .min(getFinanceReportsResponseExpensesBySupplierItemAmountCentsMin)
+        .multipleOf(
+          getFinanceReportsResponseExpensesBySupplierItemAmountCentsMultipleOf,
+        ),
+    }),
+  ),
+});
+
+export const getFinanceIntegrityResponseTotalIssuesMin = 0;
+export const getFinanceIntegrityResponseTotalIssuesMultipleOf = 1;
+
+export const getFinanceIntegrityResponseHighCountMin = 0;
+export const getFinanceIntegrityResponseHighCountMultipleOf = 1;
+
+export const getFinanceIntegrityResponseMediumCountMin = 0;
+export const getFinanceIntegrityResponseMediumCountMultipleOf = 1;
+
+export const getFinanceIntegrityResponseLowCountMin = 0;
+export const getFinanceIntegrityResponseLowCountMultipleOf = 1;
+
+export const getFinanceIntegrityResponseItemsItemAmountCentsMin = 0;
+export const getFinanceIntegrityResponseItemsItemAmountCentsMultipleOf = 1;
+
+export const GetFinanceIntegrityResponse = zod.object({
+  totalIssues: zod
+    .number()
+    .min(getFinanceIntegrityResponseTotalIssuesMin)
+    .multipleOf(getFinanceIntegrityResponseTotalIssuesMultipleOf),
+  highCount: zod
+    .number()
+    .min(getFinanceIntegrityResponseHighCountMin)
+    .multipleOf(getFinanceIntegrityResponseHighCountMultipleOf),
+  mediumCount: zod
+    .number()
+    .min(getFinanceIntegrityResponseMediumCountMin)
+    .multipleOf(getFinanceIntegrityResponseMediumCountMultipleOf),
+  lowCount: zod
+    .number()
+    .min(getFinanceIntegrityResponseLowCountMin)
+    .multipleOf(getFinanceIntegrityResponseLowCountMultipleOf),
+  items: zod.array(
+    zod.object({
+      id: zod.string(),
+      category: zod.enum([
+        "income_without_allocation",
+        "legacy_paid_without_movement",
+        "delivered_open_balance",
+        "overdue_recurring",
+        "historical_unreconciled",
+        "missing_client_fiscal_data",
+        "confirmed_project_missing_date",
+      ]),
+      severity: zod.enum(["high", "medium", "low"]),
+      title: zod.string(),
+      detail: zod.string(),
+      entityType: zod.enum([
+        "movement",
+        "legacy_entry",
+        "project",
+        "obligation",
+        "fiscal_document",
+      ]),
+      entityId: zod.string().uuid(),
+      clientName: zod.string().nullable(),
+      projectName: zod.string().nullable(),
+      date: zod.coerce.date().nullable(),
+      amountCents: zod
+        .number()
+        .min(getFinanceIntegrityResponseItemsItemAmountCentsMin)
+        .multipleOf(getFinanceIntegrityResponseItemsItemAmountCentsMultipleOf)
+        .nullable(),
+    }),
+  ),
+});
+
+export const requestFinanceDocumentBodyNameMax = 200;
+
+export const requestFinanceDocumentBodySizeMax = 10485760;
+export const requestFinanceDocumentBodySizeMultipleOf = 1;
+
+export const RequestFinanceDocumentBody = zod.object({
+  name: zod.string().min(1).max(requestFinanceDocumentBodyNameMax),
+  size: zod
+    .number()
+    .min(1)
+    .max(requestFinanceDocumentBodySizeMax)
+    .multipleOf(requestFinanceDocumentBodySizeMultipleOf),
+  contentType: zod.enum([
+    "application/pdf",
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "text/csv",
+  ]),
+});
+
+export const RequestFinanceDocumentResponse = zod.object({
+  uploadURL: zod.string(),
+  objectPath: zod.string(),
+});
+
+export const DownloadFinanceDocumentParams = zod.object({
+  id: zod.coerce.string().uuid(),
+});
+
+export const getFinanceSettingsResponseIssuerTaxIdMax = 40;
+
+export const getFinanceSettingsResponseIssuerAddressMax = 240;
+
+export const getFinanceSettingsResponseIssuerPostalCodeMax = 16;
+
+export const getFinanceSettingsResponseIssuerCityMax = 120;
+
+export const getFinanceSettingsResponseIssuerProvinceMax = 8;
+
+export const getFinanceSettingsResponseIssuerEmailMax = 254;
+
+export const getFinanceSettingsResponseIssuerPecMax = 254;
+
+export const getFinanceSettingsResponseIssuerSdiCodeMax = 16;
+
+export const getFinanceSettingsResponsePrefixesReceiptMax = 24;
+
+export const getFinanceSettingsResponsePrefixesReceiptRegExp = new RegExp(
+  "^[A-Z0-9-]+$",
+);
+export const getFinanceSettingsResponsePrefixesInvoiceMax = 24;
+
+export const getFinanceSettingsResponsePrefixesInvoiceRegExp = new RegExp(
+  "^[A-Z0-9-]+$",
+);
+export const getFinanceSettingsResponseRegimesItemIdMax = 80;
+
+export const getFinanceSettingsResponseRegimesItemNameMax = 120;
+
+export const getFinanceSettingsResponseRegimesItemEffectiveFromRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const getFinanceSettingsResponseRegimesItemEffectiveUntilRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const getFinanceSettingsResponseRegimesItemVatRateBpsMin = 0;
+export const getFinanceSettingsResponseRegimesItemVatRateBpsMax = 10000;
+export const getFinanceSettingsResponseRegimesItemVatRateBpsMultipleOf = 1;
+
+export const getFinanceSettingsResponseRegimesItemWithholdingRateBpsMin = 0;
+export const getFinanceSettingsResponseRegimesItemWithholdingRateBpsMax = 10000;
+export const getFinanceSettingsResponseRegimesItemWithholdingRateBpsMultipleOf = 1;
+
+export const getFinanceSettingsResponseRegimesItemNotesMax = 1000;
+
+export const getFinanceSettingsResponseRegimesMax = 20;
+
+export const GetFinanceSettingsResponse = zod.object({
+  issuer: zod.object({
+    taxId: zod.string().max(getFinanceSettingsResponseIssuerTaxIdMax),
+    address: zod.string().max(getFinanceSettingsResponseIssuerAddressMax),
+    postalCode: zod.string().max(getFinanceSettingsResponseIssuerPostalCodeMax),
+    city: zod.string().max(getFinanceSettingsResponseIssuerCityMax),
+    province: zod.string().max(getFinanceSettingsResponseIssuerProvinceMax),
+    email: zod.string().max(getFinanceSettingsResponseIssuerEmailMax),
+    pec: zod.string().max(getFinanceSettingsResponseIssuerPecMax),
+    sdiCode: zod.string().max(getFinanceSettingsResponseIssuerSdiCodeMax),
+  }),
+  prefixes: zod.object({
+    receipt: zod
+      .string()
+      .min(1)
+      .max(getFinanceSettingsResponsePrefixesReceiptMax)
+      .regex(getFinanceSettingsResponsePrefixesReceiptRegExp),
+    invoice: zod
+      .string()
+      .min(1)
+      .max(getFinanceSettingsResponsePrefixesInvoiceMax)
+      .regex(getFinanceSettingsResponsePrefixesInvoiceRegExp),
+  }),
+  regimes: zod
+    .array(
+      zod.object({
+        id: zod.string().min(1).max(getFinanceSettingsResponseRegimesItemIdMax),
+        name: zod
+          .string()
+          .min(1)
+          .max(getFinanceSettingsResponseRegimesItemNameMax),
+        regimeType: zod.enum(["withholding", "vat"]),
+        documentType: zod.enum(["receipt", "invoice"]),
+        effectiveFrom: zod
+          .string()
+          .regex(getFinanceSettingsResponseRegimesItemEffectiveFromRegExp),
+        effectiveUntil: zod
+          .string()
+          .regex(getFinanceSettingsResponseRegimesItemEffectiveUntilRegExp)
+          .nullable(),
+        vatRateBps: zod
+          .number()
+          .min(getFinanceSettingsResponseRegimesItemVatRateBpsMin)
+          .max(getFinanceSettingsResponseRegimesItemVatRateBpsMax)
+          .multipleOf(getFinanceSettingsResponseRegimesItemVatRateBpsMultipleOf)
+          .nullable(),
+        withholdingRateBps: zod
+          .number()
+          .min(getFinanceSettingsResponseRegimesItemWithholdingRateBpsMin)
+          .max(getFinanceSettingsResponseRegimesItemWithholdingRateBpsMax)
+          .multipleOf(
+            getFinanceSettingsResponseRegimesItemWithholdingRateBpsMultipleOf,
+          )
+          .nullable(),
+        notes: zod.string().max(getFinanceSettingsResponseRegimesItemNotesMax),
+      }),
+    )
+    .min(1)
+    .max(getFinanceSettingsResponseRegimesMax),
+});
+
+export const updateFinanceSettingsBodyIssuerTaxIdMax = 40;
+
+export const updateFinanceSettingsBodyIssuerAddressMax = 240;
+
+export const updateFinanceSettingsBodyIssuerPostalCodeMax = 16;
+
+export const updateFinanceSettingsBodyIssuerCityMax = 120;
+
+export const updateFinanceSettingsBodyIssuerProvinceMax = 8;
+
+export const updateFinanceSettingsBodyIssuerEmailMax = 254;
+
+export const updateFinanceSettingsBodyIssuerPecMax = 254;
+
+export const updateFinanceSettingsBodyIssuerSdiCodeMax = 16;
+
+export const updateFinanceSettingsBodyPrefixesReceiptMax = 24;
+
+export const updateFinanceSettingsBodyPrefixesReceiptRegExp = new RegExp(
+  "^[A-Z0-9-]+$",
+);
+export const updateFinanceSettingsBodyPrefixesInvoiceMax = 24;
+
+export const updateFinanceSettingsBodyPrefixesInvoiceRegExp = new RegExp(
+  "^[A-Z0-9-]+$",
+);
+export const updateFinanceSettingsBodyRegimesItemIdMax = 80;
+
+export const updateFinanceSettingsBodyRegimesItemNameMax = 120;
+
+export const updateFinanceSettingsBodyRegimesItemEffectiveFromRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const updateFinanceSettingsBodyRegimesItemEffectiveUntilRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const updateFinanceSettingsBodyRegimesItemVatRateBpsMin = 0;
+export const updateFinanceSettingsBodyRegimesItemVatRateBpsMax = 10000;
+export const updateFinanceSettingsBodyRegimesItemVatRateBpsMultipleOf = 1;
+
+export const updateFinanceSettingsBodyRegimesItemWithholdingRateBpsMin = 0;
+export const updateFinanceSettingsBodyRegimesItemWithholdingRateBpsMax = 10000;
+export const updateFinanceSettingsBodyRegimesItemWithholdingRateBpsMultipleOf = 1;
+
+export const updateFinanceSettingsBodyRegimesItemNotesMax = 1000;
+
+export const updateFinanceSettingsBodyRegimesMax = 20;
+
+export const UpdateFinanceSettingsBody = zod.object({
+  issuer: zod.object({
+    taxId: zod.string().max(updateFinanceSettingsBodyIssuerTaxIdMax),
+    address: zod.string().max(updateFinanceSettingsBodyIssuerAddressMax),
+    postalCode: zod.string().max(updateFinanceSettingsBodyIssuerPostalCodeMax),
+    city: zod.string().max(updateFinanceSettingsBodyIssuerCityMax),
+    province: zod.string().max(updateFinanceSettingsBodyIssuerProvinceMax),
+    email: zod.string().max(updateFinanceSettingsBodyIssuerEmailMax),
+    pec: zod.string().max(updateFinanceSettingsBodyIssuerPecMax),
+    sdiCode: zod.string().max(updateFinanceSettingsBodyIssuerSdiCodeMax),
+  }),
+  prefixes: zod.object({
+    receipt: zod
+      .string()
+      .min(1)
+      .max(updateFinanceSettingsBodyPrefixesReceiptMax)
+      .regex(updateFinanceSettingsBodyPrefixesReceiptRegExp),
+    invoice: zod
+      .string()
+      .min(1)
+      .max(updateFinanceSettingsBodyPrefixesInvoiceMax)
+      .regex(updateFinanceSettingsBodyPrefixesInvoiceRegExp),
+  }),
+  regimes: zod
+    .array(
+      zod.object({
+        id: zod.string().min(1).max(updateFinanceSettingsBodyRegimesItemIdMax),
+        name: zod
+          .string()
+          .min(1)
+          .max(updateFinanceSettingsBodyRegimesItemNameMax),
+        regimeType: zod.enum(["withholding", "vat"]),
+        documentType: zod.enum(["receipt", "invoice"]),
+        effectiveFrom: zod
+          .string()
+          .regex(updateFinanceSettingsBodyRegimesItemEffectiveFromRegExp),
+        effectiveUntil: zod
+          .string()
+          .regex(updateFinanceSettingsBodyRegimesItemEffectiveUntilRegExp)
+          .nullable(),
+        vatRateBps: zod
+          .number()
+          .min(updateFinanceSettingsBodyRegimesItemVatRateBpsMin)
+          .max(updateFinanceSettingsBodyRegimesItemVatRateBpsMax)
+          .multipleOf(updateFinanceSettingsBodyRegimesItemVatRateBpsMultipleOf)
+          .nullable(),
+        withholdingRateBps: zod
+          .number()
+          .min(updateFinanceSettingsBodyRegimesItemWithholdingRateBpsMin)
+          .max(updateFinanceSettingsBodyRegimesItemWithholdingRateBpsMax)
+          .multipleOf(
+            updateFinanceSettingsBodyRegimesItemWithholdingRateBpsMultipleOf,
+          )
+          .nullable(),
+        notes: zod.string().max(updateFinanceSettingsBodyRegimesItemNotesMax),
+      }),
+    )
+    .min(1)
+    .max(updateFinanceSettingsBodyRegimesMax),
+});
+
+export const updateFinanceSettingsResponseIssuerTaxIdMax = 40;
+
+export const updateFinanceSettingsResponseIssuerAddressMax = 240;
+
+export const updateFinanceSettingsResponseIssuerPostalCodeMax = 16;
+
+export const updateFinanceSettingsResponseIssuerCityMax = 120;
+
+export const updateFinanceSettingsResponseIssuerProvinceMax = 8;
+
+export const updateFinanceSettingsResponseIssuerEmailMax = 254;
+
+export const updateFinanceSettingsResponseIssuerPecMax = 254;
+
+export const updateFinanceSettingsResponseIssuerSdiCodeMax = 16;
+
+export const updateFinanceSettingsResponsePrefixesReceiptMax = 24;
+
+export const updateFinanceSettingsResponsePrefixesReceiptRegExp = new RegExp(
+  "^[A-Z0-9-]+$",
+);
+export const updateFinanceSettingsResponsePrefixesInvoiceMax = 24;
+
+export const updateFinanceSettingsResponsePrefixesInvoiceRegExp = new RegExp(
+  "^[A-Z0-9-]+$",
+);
+export const updateFinanceSettingsResponseRegimesItemIdMax = 80;
+
+export const updateFinanceSettingsResponseRegimesItemNameMax = 120;
+
+export const updateFinanceSettingsResponseRegimesItemEffectiveFromRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const updateFinanceSettingsResponseRegimesItemEffectiveUntilRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const updateFinanceSettingsResponseRegimesItemVatRateBpsMin = 0;
+export const updateFinanceSettingsResponseRegimesItemVatRateBpsMax = 10000;
+export const updateFinanceSettingsResponseRegimesItemVatRateBpsMultipleOf = 1;
+
+export const updateFinanceSettingsResponseRegimesItemWithholdingRateBpsMin = 0;
+export const updateFinanceSettingsResponseRegimesItemWithholdingRateBpsMax = 10000;
+export const updateFinanceSettingsResponseRegimesItemWithholdingRateBpsMultipleOf = 1;
+
+export const updateFinanceSettingsResponseRegimesItemNotesMax = 1000;
+
+export const updateFinanceSettingsResponseRegimesMax = 20;
+
+export const UpdateFinanceSettingsResponse = zod.object({
+  issuer: zod.object({
+    taxId: zod.string().max(updateFinanceSettingsResponseIssuerTaxIdMax),
+    address: zod.string().max(updateFinanceSettingsResponseIssuerAddressMax),
+    postalCode: zod
+      .string()
+      .max(updateFinanceSettingsResponseIssuerPostalCodeMax),
+    city: zod.string().max(updateFinanceSettingsResponseIssuerCityMax),
+    province: zod.string().max(updateFinanceSettingsResponseIssuerProvinceMax),
+    email: zod.string().max(updateFinanceSettingsResponseIssuerEmailMax),
+    pec: zod.string().max(updateFinanceSettingsResponseIssuerPecMax),
+    sdiCode: zod.string().max(updateFinanceSettingsResponseIssuerSdiCodeMax),
+  }),
+  prefixes: zod.object({
+    receipt: zod
+      .string()
+      .min(1)
+      .max(updateFinanceSettingsResponsePrefixesReceiptMax)
+      .regex(updateFinanceSettingsResponsePrefixesReceiptRegExp),
+    invoice: zod
+      .string()
+      .min(1)
+      .max(updateFinanceSettingsResponsePrefixesInvoiceMax)
+      .regex(updateFinanceSettingsResponsePrefixesInvoiceRegExp),
+  }),
+  regimes: zod
+    .array(
+      zod.object({
+        id: zod
+          .string()
+          .min(1)
+          .max(updateFinanceSettingsResponseRegimesItemIdMax),
+        name: zod
+          .string()
+          .min(1)
+          .max(updateFinanceSettingsResponseRegimesItemNameMax),
+        regimeType: zod.enum(["withholding", "vat"]),
+        documentType: zod.enum(["receipt", "invoice"]),
+        effectiveFrom: zod
+          .string()
+          .regex(updateFinanceSettingsResponseRegimesItemEffectiveFromRegExp),
+        effectiveUntil: zod
+          .string()
+          .regex(updateFinanceSettingsResponseRegimesItemEffectiveUntilRegExp)
+          .nullable(),
+        vatRateBps: zod
+          .number()
+          .min(updateFinanceSettingsResponseRegimesItemVatRateBpsMin)
+          .max(updateFinanceSettingsResponseRegimesItemVatRateBpsMax)
+          .multipleOf(
+            updateFinanceSettingsResponseRegimesItemVatRateBpsMultipleOf,
+          )
+          .nullable(),
+        withholdingRateBps: zod
+          .number()
+          .min(updateFinanceSettingsResponseRegimesItemWithholdingRateBpsMin)
+          .max(updateFinanceSettingsResponseRegimesItemWithholdingRateBpsMax)
+          .multipleOf(
+            updateFinanceSettingsResponseRegimesItemWithholdingRateBpsMultipleOf,
+          )
+          .nullable(),
+        notes: zod
+          .string()
+          .max(updateFinanceSettingsResponseRegimesItemNotesMax),
+      }),
+    )
+    .min(1)
+    .max(updateFinanceSettingsResponseRegimesMax),
+});
+
+export const listFinanceFiscalDocumentsResponseDocumentsItemFiscalYearMin = 2000;
+export const listFinanceFiscalDocumentsResponseDocumentsItemFiscalYearMax = 9999;
+export const listFinanceFiscalDocumentsResponseDocumentsItemFiscalYearMultipleOf = 1;
+
+export const listFinanceFiscalDocumentsResponseDocumentsItemIssuedOnRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const listFinanceFiscalDocumentsResponseDocumentsItemGrossAmountCentsMax = 2147483647;
+export const listFinanceFiscalDocumentsResponseDocumentsItemGrossAmountCentsMultipleOf = 1;
+
+export const listFinanceFiscalDocumentsResponseDocumentsItemVatRateBpsMin = 0;
+export const listFinanceFiscalDocumentsResponseDocumentsItemVatRateBpsMax = 10000;
+export const listFinanceFiscalDocumentsResponseDocumentsItemVatRateBpsMultipleOf = 1;
+
+export const listFinanceFiscalDocumentsResponseDocumentsItemVatAmountCentsMin = 0;
+export const listFinanceFiscalDocumentsResponseDocumentsItemVatAmountCentsMax = 2147483647;
+export const listFinanceFiscalDocumentsResponseDocumentsItemVatAmountCentsMultipleOf = 1;
+
+export const listFinanceFiscalDocumentsResponseDocumentsItemWithholdingRateBpsMin = 0;
+export const listFinanceFiscalDocumentsResponseDocumentsItemWithholdingRateBpsMax = 10000;
+export const listFinanceFiscalDocumentsResponseDocumentsItemWithholdingRateBpsMultipleOf = 1;
+
+export const listFinanceFiscalDocumentsResponseDocumentsItemWithholdingAmountCentsMin = 0;
+export const listFinanceFiscalDocumentsResponseDocumentsItemWithholdingAmountCentsMax = 2147483647;
+export const listFinanceFiscalDocumentsResponseDocumentsItemWithholdingAmountCentsMultipleOf = 1;
+
+export const listFinanceFiscalDocumentsResponseDocumentsItemNetAmountCentsMax = 2147483647;
+export const listFinanceFiscalDocumentsResponseDocumentsItemNetAmountCentsMultipleOf = 1;
+
+export const listFinanceFiscalDocumentsResponseDocumentsItemDueDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+
+export const ListFinanceFiscalDocumentsResponse = zod.object({
+  documents: zod.array(
+    zod.object({
+      id: zod.string().uuid(),
+      clientId: zod.string().uuid(),
+      clientName: zod.string(),
+      projectId: zod.string().uuid().nullable(),
+      projectName: zod.string().nullable(),
+      obligationId: zod.string().uuid().nullable(),
+      documentType: zod.enum(["receipt", "invoice"]),
+      fiscalYear: zod
+        .number()
+        .min(listFinanceFiscalDocumentsResponseDocumentsItemFiscalYearMin)
+        .max(listFinanceFiscalDocumentsResponseDocumentsItemFiscalYearMax)
+        .multipleOf(
+          listFinanceFiscalDocumentsResponseDocumentsItemFiscalYearMultipleOf,
+        ),
+      number: zod.string(),
+      issuedOn: zod
+        .string()
+        .regex(listFinanceFiscalDocumentsResponseDocumentsItemIssuedOnRegExp),
+      status: zod.enum(["issued", "paid", "void"]),
+      grossAmountCents: zod
+        .number()
+        .min(1)
+        .max(listFinanceFiscalDocumentsResponseDocumentsItemGrossAmountCentsMax)
+        .multipleOf(
+          listFinanceFiscalDocumentsResponseDocumentsItemGrossAmountCentsMultipleOf,
+        ),
+      vatRateBps: zod
+        .number()
+        .min(listFinanceFiscalDocumentsResponseDocumentsItemVatRateBpsMin)
+        .max(listFinanceFiscalDocumentsResponseDocumentsItemVatRateBpsMax)
+        .multipleOf(
+          listFinanceFiscalDocumentsResponseDocumentsItemVatRateBpsMultipleOf,
+        )
+        .nullable(),
+      vatAmountCents: zod
+        .number()
+        .min(listFinanceFiscalDocumentsResponseDocumentsItemVatAmountCentsMin)
+        .max(listFinanceFiscalDocumentsResponseDocumentsItemVatAmountCentsMax)
+        .multipleOf(
+          listFinanceFiscalDocumentsResponseDocumentsItemVatAmountCentsMultipleOf,
+        ),
+      withholdingRateBps: zod
+        .number()
+        .min(
+          listFinanceFiscalDocumentsResponseDocumentsItemWithholdingRateBpsMin,
+        )
+        .max(
+          listFinanceFiscalDocumentsResponseDocumentsItemWithholdingRateBpsMax,
+        )
+        .multipleOf(
+          listFinanceFiscalDocumentsResponseDocumentsItemWithholdingRateBpsMultipleOf,
+        )
+        .nullable(),
+      withholdingAmountCents: zod
+        .number()
+        .min(
+          listFinanceFiscalDocumentsResponseDocumentsItemWithholdingAmountCentsMin,
+        )
+        .max(
+          listFinanceFiscalDocumentsResponseDocumentsItemWithholdingAmountCentsMax,
+        )
+        .multipleOf(
+          listFinanceFiscalDocumentsResponseDocumentsItemWithholdingAmountCentsMultipleOf,
+        ),
+      netAmountCents: zod
+        .number()
+        .min(1)
+        .max(listFinanceFiscalDocumentsResponseDocumentsItemNetAmountCentsMax)
+        .multipleOf(
+          listFinanceFiscalDocumentsResponseDocumentsItemNetAmountCentsMultipleOf,
+        ),
+      dueDate: zod
+        .string()
+        .regex(listFinanceFiscalDocumentsResponseDocumentsItemDueDateRegExp)
+        .nullable(),
+      description: zod.string(),
+      createdAt: zod.coerce.date(),
+      regimeName: zod.string(),
+    }),
+  ),
+});
+
+export const issueFinanceFiscalDocumentBodyIssuedOnRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const issueFinanceFiscalDocumentBodyDueDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const issueFinanceFiscalDocumentBodyDescriptionMax = 500;
+
+export const issueFinanceFiscalDocumentBodyGrossAmountCentsMax = 2147483647;
+export const issueFinanceFiscalDocumentBodyGrossAmountCentsMultipleOf = 1;
+
+export const issueFinanceFiscalDocumentBodyNotesMax = 2000;
+
+export const IssueFinanceFiscalDocumentBody = zod.object({
+  clientId: zod.string().uuid(),
+  projectId: zod.string().uuid().nullish(),
+  obligationId: zod.string().uuid().nullish(),
+  issuedOn: zod.string().regex(issueFinanceFiscalDocumentBodyIssuedOnRegExp),
+  dueDate: zod
+    .string()
+    .regex(issueFinanceFiscalDocumentBodyDueDateRegExp)
+    .nullish(),
+  description: zod
+    .string()
+    .min(1)
+    .max(issueFinanceFiscalDocumentBodyDescriptionMax),
+  grossAmountCents: zod
+    .number()
+    .min(1)
+    .max(issueFinanceFiscalDocumentBodyGrossAmountCentsMax)
+    .multipleOf(issueFinanceFiscalDocumentBodyGrossAmountCentsMultipleOf),
+  notes: zod.string().max(issueFinanceFiscalDocumentBodyNotesMax).optional(),
+});
+
+export const DownloadFinanceFiscalDocumentPdfParams = zod.object({
+  id: zod.coerce.string().uuid(),
+});
+
+export const VoidFinanceFiscalDocumentParams = zod.object({
+  id: zod.coerce.string().uuid(),
+});
+
+export const voidFinanceFiscalDocumentBodyReasonMin = 3;
+export const voidFinanceFiscalDocumentBodyReasonMax = 500;
+
+export const VoidFinanceFiscalDocumentBody = zod.object({
+  reason: zod
+    .string()
+    .min(voidFinanceFiscalDocumentBodyReasonMin)
+    .max(voidFinanceFiscalDocumentBodyReasonMax),
+});
+
+export const voidFinanceFiscalDocumentResponseFiscalYearMin = 2000;
+export const voidFinanceFiscalDocumentResponseFiscalYearMax = 9999;
+export const voidFinanceFiscalDocumentResponseFiscalYearMultipleOf = 1;
+
+export const voidFinanceFiscalDocumentResponseIssuedOnRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const voidFinanceFiscalDocumentResponseGrossAmountCentsMax = 2147483647;
+export const voidFinanceFiscalDocumentResponseGrossAmountCentsMultipleOf = 1;
+
+export const voidFinanceFiscalDocumentResponseVatRateBpsMin = 0;
+export const voidFinanceFiscalDocumentResponseVatRateBpsMax = 10000;
+export const voidFinanceFiscalDocumentResponseVatRateBpsMultipleOf = 1;
+
+export const voidFinanceFiscalDocumentResponseVatAmountCentsMin = 0;
+export const voidFinanceFiscalDocumentResponseVatAmountCentsMax = 2147483647;
+export const voidFinanceFiscalDocumentResponseVatAmountCentsMultipleOf = 1;
+
+export const voidFinanceFiscalDocumentResponseWithholdingRateBpsMin = 0;
+export const voidFinanceFiscalDocumentResponseWithholdingRateBpsMax = 10000;
+export const voidFinanceFiscalDocumentResponseWithholdingRateBpsMultipleOf = 1;
+
+export const voidFinanceFiscalDocumentResponseWithholdingAmountCentsMin = 0;
+export const voidFinanceFiscalDocumentResponseWithholdingAmountCentsMax = 2147483647;
+export const voidFinanceFiscalDocumentResponseWithholdingAmountCentsMultipleOf = 1;
+
+export const voidFinanceFiscalDocumentResponseNetAmountCentsMax = 2147483647;
+export const voidFinanceFiscalDocumentResponseNetAmountCentsMultipleOf = 1;
+
+export const voidFinanceFiscalDocumentResponseDueDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+
+export const VoidFinanceFiscalDocumentResponse = zod.object({
+  id: zod.string().uuid(),
+  clientId: zod.string().uuid(),
+  clientName: zod.string(),
+  projectId: zod.string().uuid().nullable(),
+  projectName: zod.string().nullable(),
+  obligationId: zod.string().uuid().nullable(),
+  documentType: zod.enum(["receipt", "invoice"]),
+  fiscalYear: zod
+    .number()
+    .min(voidFinanceFiscalDocumentResponseFiscalYearMin)
+    .max(voidFinanceFiscalDocumentResponseFiscalYearMax)
+    .multipleOf(voidFinanceFiscalDocumentResponseFiscalYearMultipleOf),
+  number: zod.string(),
+  issuedOn: zod.string().regex(voidFinanceFiscalDocumentResponseIssuedOnRegExp),
+  status: zod.enum(["issued", "paid", "void"]),
+  grossAmountCents: zod
+    .number()
+    .min(1)
+    .max(voidFinanceFiscalDocumentResponseGrossAmountCentsMax)
+    .multipleOf(voidFinanceFiscalDocumentResponseGrossAmountCentsMultipleOf),
+  vatRateBps: zod
+    .number()
+    .min(voidFinanceFiscalDocumentResponseVatRateBpsMin)
+    .max(voidFinanceFiscalDocumentResponseVatRateBpsMax)
+    .multipleOf(voidFinanceFiscalDocumentResponseVatRateBpsMultipleOf)
+    .nullable(),
+  vatAmountCents: zod
+    .number()
+    .min(voidFinanceFiscalDocumentResponseVatAmountCentsMin)
+    .max(voidFinanceFiscalDocumentResponseVatAmountCentsMax)
+    .multipleOf(voidFinanceFiscalDocumentResponseVatAmountCentsMultipleOf),
+  withholdingRateBps: zod
+    .number()
+    .min(voidFinanceFiscalDocumentResponseWithholdingRateBpsMin)
+    .max(voidFinanceFiscalDocumentResponseWithholdingRateBpsMax)
+    .multipleOf(voidFinanceFiscalDocumentResponseWithholdingRateBpsMultipleOf)
+    .nullable(),
+  withholdingAmountCents: zod
+    .number()
+    .min(voidFinanceFiscalDocumentResponseWithholdingAmountCentsMin)
+    .max(voidFinanceFiscalDocumentResponseWithholdingAmountCentsMax)
+    .multipleOf(
+      voidFinanceFiscalDocumentResponseWithholdingAmountCentsMultipleOf,
+    ),
+  netAmountCents: zod
+    .number()
+    .min(1)
+    .max(voidFinanceFiscalDocumentResponseNetAmountCentsMax)
+    .multipleOf(voidFinanceFiscalDocumentResponseNetAmountCentsMultipleOf),
+  dueDate: zod
+    .string()
+    .regex(voidFinanceFiscalDocumentResponseDueDateRegExp)
+    .nullable(),
+  description: zod.string(),
+  createdAt: zod.coerce.date(),
+  regimeName: zod.string(),
+});
+
+/**
+ * @summary Elenca lavori e movimenti del bilancio interno
+ */
+export const getAdminFinanceQueryMonthRegExp = new RegExp(
+  "^\\d{4}-(0[1-9]|1[0-2])$",
+);
+
+export const GetAdminFinanceQueryParams = zod.object({
+  month: zod.coerce.string().regex(getAdminFinanceQueryMonthRegExp),
+});
+
+export const getAdminFinanceResponseSummaryMonthRegExp = new RegExp(
+  "^\\d{4}-(0[1-9]|1[0-2])$",
+);
+export const getAdminFinanceResponseSummaryReceivedCentsMultipleOf = 1;
+
+export const getAdminFinanceResponseSummaryExpensesCentsMultipleOf = 1;
+
+export const getAdminFinanceResponseSummaryBalanceCentsMultipleOf = 1;
+
+export const getAdminFinanceResponseSummaryOutstandingCentsMultipleOf = 1;
+
+export const getAdminFinanceResponseSummaryOverdueIncomeCentsMultipleOf = 1;
+
+export const getAdminFinanceResponseSummaryUnpaidExpensesCentsMultipleOf = 1;
+
+export const getAdminFinanceResponseClientsItemDetailsAliasesItemMax = 160;
+
+export const getAdminFinanceResponseClientsItemDetailsAliasesMax = 30;
+
+export const getAdminFinanceResponseClientsItemDetailsAcquisitionSourceMax = 160;
+
+export const getAdminFinanceResponseClientsItemDetailsAcquisitionDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const getAdminFinanceResponseProjectsItemTotalAmountCentsMin = 0;
+export const getAdminFinanceResponseProjectsItemTotalAmountCentsMax = 2147483647;
+export const getAdminFinanceResponseProjectsItemTotalAmountCentsMultipleOf = 1;
+
+export const getAdminFinanceResponseProjectsItemDepositAmountCentsMin = 0;
+export const getAdminFinanceResponseProjectsItemDepositAmountCentsMax = 2147483647;
+export const getAdminFinanceResponseProjectsItemDepositAmountCentsMultipleOf = 1;
+
+export const getAdminFinanceResponseProjectsItemInstallmentCountMin = 2;
+export const getAdminFinanceResponseProjectsItemInstallmentCountMax = 60;
+export const getAdminFinanceResponseProjectsItemInstallmentCountMultipleOf = 1;
+
+export const getAdminFinanceResponseProjectsItemStartDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const getAdminFinanceResponseProjectsItemDeliveryDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const getAdminFinanceResponseProjectsItemServiceDescriptionMax = 2000;
+
+export const getAdminFinanceResponseProjectsItemReceivedCentsMin = 0;
+export const getAdminFinanceResponseProjectsItemReceivedCentsMultipleOf = 1;
+
+export const getAdminFinanceResponseProjectsItemOutstandingCentsMin = 0;
+export const getAdminFinanceResponseProjectsItemOutstandingCentsMultipleOf = 1;
+
+export const getAdminFinanceResponseProjectsItemDetailsConfirmedDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const getAdminFinanceResponseProjectsItemDetailsServiceMax = 160;
+
+export const getAdminFinanceResponseProjectsItemDetailsExtraCentsMin = 0;
+export const getAdminFinanceResponseProjectsItemDetailsExtraCentsMax = 2147483647;
+export const getAdminFinanceResponseProjectsItemDetailsExtraCentsMultipleOf = 1;
+
+export const getAdminFinanceResponseProjectsItemDetailsReportedReceivedCentsMin = 0;
+export const getAdminFinanceResponseProjectsItemDetailsReportedReceivedCentsMax = 2147483647;
+export const getAdminFinanceResponseProjectsItemDetailsReportedReceivedCentsMultipleOf = 1;
+
+export const getAdminFinanceResponseProjectsItemDetailsConfirmedResidualCentsMin = 0;
+export const getAdminFinanceResponseProjectsItemDetailsConfirmedResidualCentsMax = 2147483647;
+export const getAdminFinanceResponseProjectsItemDetailsConfirmedResidualCentsMultipleOf = 1;
+
+export const getAdminFinanceResponseProjectsItemDetailsReconciliationNotesMax = 4000;
+
+export const getAdminFinanceResponseEntriesItemAmountCentsMax = 2147483647;
+export const getAdminFinanceResponseEntriesItemAmountCentsMultipleOf = 1;
+
+export const getAdminFinanceResponseEntriesItemDetailsSupplierMax = 160;
+
+export const getAdminFinanceResponseEntriesItemDetailsOriginalCentsMax = 2147483647;
+export const getAdminFinanceResponseEntriesItemDetailsOriginalCentsMultipleOf = 1;
+
+export const getAdminFinanceResponseEntriesItemDetailsExchangeRateExclusiveMin = 0;
+export const getAdminFinanceResponseEntriesItemDetailsExchangeRateMax = 1000;
+
+export const getAdminFinanceResponseEntriesItemDetailsMethodMax = 100;
+
+export const getAdminFinanceResponseEntriesItemDetailsNotesMax = 4000;
+
+export const getAdminFinanceResponseEntriesItemDetailsDocumentPathMax = 500;
+
+export const getAdminFinanceResponseEntriesItemDetailsInstallmentMax = 100;
+
+export const getAdminFinanceResponseEntriesItemDetailsExternalReferenceMax = 200;
+
+export const getAdminFinanceResponseEntriesItemDetailsPaidDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+
+export const GetAdminFinanceResponse = zod.object({
+  summary: zod.object({
+    month: zod.string().regex(getAdminFinanceResponseSummaryMonthRegExp),
+    receivedCents: zod
+      .number()
+      .multipleOf(getAdminFinanceResponseSummaryReceivedCentsMultipleOf),
+    expensesCents: zod
+      .number()
+      .multipleOf(getAdminFinanceResponseSummaryExpensesCentsMultipleOf),
+    balanceCents: zod
+      .number()
+      .multipleOf(getAdminFinanceResponseSummaryBalanceCentsMultipleOf),
+    outstandingCents: zod
+      .number()
+      .multipleOf(getAdminFinanceResponseSummaryOutstandingCentsMultipleOf),
+    overdueIncomeCents: zod
+      .number()
+      .multipleOf(getAdminFinanceResponseSummaryOverdueIncomeCentsMultipleOf),
+    unpaidExpensesCents: zod
+      .number()
+      .multipleOf(getAdminFinanceResponseSummaryUnpaidExpensesCentsMultipleOf),
+  }),
+  clients: zod.array(
+    zod.object({
+      id: zod.string().uuid(),
+      name: zod.string(),
+      companyName: zod.string().nullable(),
+      email: zod.string().email().nullable(),
+      phone: zod.string().nullable(),
+      taxId: zod.string().nullable(),
+      address: zod.string().nullable(),
+      sector: zod.string().nullable(),
+      acquisitionSource: zod.string().nullable(),
+      status: zod.string().nullable(),
+      notes: zod.string(),
+      createdAt: zod.coerce.date(),
+      details: zod
+        .object({
+          aliases: zod
+            .array(
+              zod
+                .string()
+                .max(getAdminFinanceResponseClientsItemDetailsAliasesItemMax),
+            )
+            .max(getAdminFinanceResponseClientsItemDetailsAliasesMax)
+            .optional(),
+          acquisitionSource: zod
+            .string()
+            .max(getAdminFinanceResponseClientsItemDetailsAcquisitionSourceMax)
+            .optional(),
+          acquisitionDate: zod
+            .string()
+            .regex(
+              getAdminFinanceResponseClientsItemDetailsAcquisitionDateRegExp,
+            )
+            .nullish(),
+        })
+        .optional(),
+    }),
+  ),
+  projects: zod.array(
+    zod.object({
+      id: zod.string().uuid(),
+      clientId: zod.string().uuid().nullable(),
+      clientName: zod.string(),
+      name: zod.string(),
+      totalAmountCents: zod
+        .number()
+        .min(getAdminFinanceResponseProjectsItemTotalAmountCentsMin)
+        .max(getAdminFinanceResponseProjectsItemTotalAmountCentsMax)
+        .multipleOf(
+          getAdminFinanceResponseProjectsItemTotalAmountCentsMultipleOf,
+        ),
+      paymentType: zod.enum(["single", "advance", "installments"]),
+      depositAmountCents: zod
+        .number()
+        .min(getAdminFinanceResponseProjectsItemDepositAmountCentsMin)
+        .max(getAdminFinanceResponseProjectsItemDepositAmountCentsMax)
+        .multipleOf(
+          getAdminFinanceResponseProjectsItemDepositAmountCentsMultipleOf,
+        )
+        .nullable(),
+      installmentCount: zod
+        .number()
+        .min(getAdminFinanceResponseProjectsItemInstallmentCountMin)
+        .max(getAdminFinanceResponseProjectsItemInstallmentCountMax)
+        .multipleOf(
+          getAdminFinanceResponseProjectsItemInstallmentCountMultipleOf,
+        )
+        .nullable(),
+      workType: zod
+        .union([
+          zod.literal("website"),
+          zod.literal("web_app"),
+          zod.literal("management"),
+          zod.literal("ecommerce"),
+          zod.literal("ads"),
+          zod.literal("seo"),
+          zod.literal("other"),
+          zod.literal(null),
+        ])
+        .nullable(),
+      status: zod
+        .union([
+          zod.literal("waiting_deposit"),
+          zod.literal("in_progress"),
+          zod.literal("in_review"),
+          zod.literal("delivered"),
+          zod.literal("closed"),
+          zod.literal("cancelled"),
+          zod.literal(null),
+        ])
+        .nullable(),
+      startDate: zod
+        .string()
+        .regex(getAdminFinanceResponseProjectsItemStartDateRegExp)
+        .nullable(),
+      deliveryDate: zod
+        .string()
+        .regex(getAdminFinanceResponseProjectsItemDeliveryDateRegExp)
+        .nullable(),
+      serviceDescription: zod
+        .string()
+        .max(getAdminFinanceResponseProjectsItemServiceDescriptionMax)
+        .nullable(),
+      technicalReferences: zod.record(zod.string(), zod.unknown()),
+      notes: zod.string(),
+      active: zod.boolean(),
+      createdAt: zod.coerce.date(),
+      receivedCents: zod
+        .number()
+        .min(getAdminFinanceResponseProjectsItemReceivedCentsMin)
+        .multipleOf(getAdminFinanceResponseProjectsItemReceivedCentsMultipleOf),
+      outstandingCents: zod
+        .number()
+        .min(getAdminFinanceResponseProjectsItemOutstandingCentsMin)
+        .multipleOf(
+          getAdminFinanceResponseProjectsItemOutstandingCentsMultipleOf,
+        ),
+      details: zod
+        .object({
+          commercialState: zod
+            .enum(["contact", "demo", "quote", "confirmed"])
+            .optional(),
+          operationalState: zod
+            .enum(["not_started", "working", "delivered"])
+            .optional(),
+          agreementConfirmed: zod.boolean().optional(),
+          amountKnown: zod.boolean().optional(),
+          creditReview: zod.boolean().optional(),
+          confirmedDate: zod
+            .string()
+            .regex(
+              getAdminFinanceResponseProjectsItemDetailsConfirmedDateRegExp,
+            )
+            .nullish(),
+          service: zod
+            .string()
+            .max(getAdminFinanceResponseProjectsItemDetailsServiceMax)
+            .optional(),
+          extraCents: zod
+            .number()
+            .min(getAdminFinanceResponseProjectsItemDetailsExtraCentsMin)
+            .max(getAdminFinanceResponseProjectsItemDetailsExtraCentsMax)
+            .multipleOf(
+              getAdminFinanceResponseProjectsItemDetailsExtraCentsMultipleOf,
+            )
+            .optional(),
+          reportedReceivedCents: zod
+            .number()
+            .min(
+              getAdminFinanceResponseProjectsItemDetailsReportedReceivedCentsMin,
+            )
+            .max(
+              getAdminFinanceResponseProjectsItemDetailsReportedReceivedCentsMax,
+            )
+            .multipleOf(
+              getAdminFinanceResponseProjectsItemDetailsReportedReceivedCentsMultipleOf,
+            )
+            .nullish(),
+          confirmedResidualCents: zod
+            .number()
+            .min(
+              getAdminFinanceResponseProjectsItemDetailsConfirmedResidualCentsMin,
+            )
+            .max(
+              getAdminFinanceResponseProjectsItemDetailsConfirmedResidualCentsMax,
+            )
+            .multipleOf(
+              getAdminFinanceResponseProjectsItemDetailsConfirmedResidualCentsMultipleOf,
+            )
+            .nullish(),
+          reconciliationNotes: zod
+            .string()
+            .max(
+              getAdminFinanceResponseProjectsItemDetailsReconciliationNotesMax,
+            )
+            .optional(),
+        })
+        .optional(),
+    }),
+  ),
+  entries: zod.array(
+    zod.object({
+      id: zod.string().uuid(),
+      projectId: zod.string().uuid().nullable(),
+      projectName: zod.string().nullable(),
+      clientName: zod.string().nullable(),
+      direction: zod.enum(["income", "expense"]),
+      category: zod.enum([
+        "deposit",
+        "balance",
+        "installment",
+        "monthly_fee",
+        "facebook",
+        "google",
+        "replit",
+        "canva",
+        "hosting",
+        "domains",
+        "software",
+        "administration",
+        "accountant",
+        "consulting",
+        "equipment",
+        "research",
+        "other",
+      ]),
+      description: zod.string(),
+      amountCents: zod
+        .number()
+        .min(1)
+        .max(getAdminFinanceResponseEntriesItemAmountCentsMax)
+        .multipleOf(getAdminFinanceResponseEntriesItemAmountCentsMultipleOf),
+      dueDate: zod.coerce.date(),
+      paidAt: zod.coerce.date().nullable(),
+      repeatMonthly: zod.boolean(),
+      createdAt: zod.coerce.date(),
+      details: zod
+        .object({
+          supplier: zod
+            .string()
+            .max(getAdminFinanceResponseEntriesItemDetailsSupplierMax)
+            .optional(),
+          currency: zod.enum(["EUR", "USD"]).optional(),
+          originalCents: zod
+            .number()
+            .min(1)
+            .max(getAdminFinanceResponseEntriesItemDetailsOriginalCentsMax)
+            .multipleOf(
+              getAdminFinanceResponseEntriesItemDetailsOriginalCentsMultipleOf,
+            )
+            .nullish(),
+          exchangeRate: zod
+            .number()
+            .gt(
+              getAdminFinanceResponseEntriesItemDetailsExchangeRateExclusiveMin,
+            )
+            .max(getAdminFinanceResponseEntriesItemDetailsExchangeRateMax)
+            .nullish(),
+          amountConfirmed: zod.boolean().optional(),
+          reconciliation: zod
+            .enum(["unverified", "reconciled", "reported"])
+            .optional(),
+          method: zod
+            .string()
+            .max(getAdminFinanceResponseEntriesItemDetailsMethodMax)
+            .optional(),
+          notes: zod
+            .string()
+            .max(getAdminFinanceResponseEntriesItemDetailsNotesMax)
+            .optional(),
+          classification: zod
+            .enum([
+              "commercial",
+              "prototype",
+              "research_review",
+              "hosting",
+              "maintenance",
+              "training",
+              "other",
+            ])
+            .optional(),
+          documentPath: zod
+            .string()
+            .max(getAdminFinanceResponseEntriesItemDetailsDocumentPathMax)
+            .nullish(),
+          installment: zod
+            .string()
+            .max(getAdminFinanceResponseEntriesItemDetailsInstallmentMax)
+            .optional(),
+          externalReference: zod
+            .string()
+            .max(getAdminFinanceResponseEntriesItemDetailsExternalReferenceMax)
+            .optional(),
+          acquisitionCost: zod.boolean().optional(),
+          paidDate: zod
+            .string()
+            .regex(getAdminFinanceResponseEntriesItemDetailsPaidDateRegExp)
+            .nullish(),
+          clientId: zod.string().uuid().nullish(),
+          supplierId: zod.string().uuid().nullish(),
+          recurringId: zod.string().uuid().nullish(),
+          cancelled: zod.boolean().optional(),
+        })
+        .optional(),
+    }),
+  ),
+});
+
+/**
+ * @summary Riepilogo del bilancio e prima nota
+ */
+export const getFinanceLedgerQueryMonthRegExp = new RegExp(
+  "^\\d{4}-(0[1-9]|1[0-2])$",
+);
+
+export const GetFinanceLedgerQueryParams = zod.object({
+  month: zod.coerce.string().regex(getFinanceLedgerQueryMonthRegExp),
+});
+
+export const getFinanceLedgerResponseSummaryMonthRegExp = new RegExp(
+  "^\\d{4}-(0[1-9]|1[0-2])$",
+);
+export const getFinanceLedgerResponseSummarySoldCentsMin = 0;
+export const getFinanceLedgerResponseSummarySoldCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseSummaryReceivedCentsMin = 0;
+export const getFinanceLedgerResponseSummaryReceivedCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseSummarySpentCentsMin = 0;
+export const getFinanceLedgerResponseSummarySpentCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseSummaryOpeningBalancesCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseSummaryCashBalanceCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseSummaryReceivableCentsMin = 0;
+export const getFinanceLedgerResponseSummaryReceivableCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseSummaryOverdueCentsMin = 0;
+export const getFinanceLedgerResponseSummaryOverdueCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseSummaryManagedMarginCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseSummaryMonthSoldCentsMin = 0;
+export const getFinanceLedgerResponseSummaryMonthSoldCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseSummaryMonthReceivedCentsMin = 0;
+export const getFinanceLedgerResponseSummaryMonthReceivedCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseSummaryMonthSpentCentsMin = 0;
+export const getFinanceLedgerResponseSummaryMonthSpentCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseSummaryMonthCashFlowCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseAccountsItemOpeningBalanceCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseObligationsItemAmountCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseObligationsItemAllocatedCentsMin = 0;
+export const getFinanceLedgerResponseObligationsItemAllocatedCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseObligationsItemRemainingCentsMin = 0;
+export const getFinanceLedgerResponseObligationsItemRemainingCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseMovementsItemAmountCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseMovementsItemAllocationsItemAmountCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseHistoricalCandidatesItemSuggestedAmountCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseClientBalancesItemSoldCentsMin = 0;
+export const getFinanceLedgerResponseClientBalancesItemSoldCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseClientBalancesItemReceivedCentsMin = 0;
+export const getFinanceLedgerResponseClientBalancesItemReceivedCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseClientBalancesItemReceivableCentsMin = 0;
+export const getFinanceLedgerResponseClientBalancesItemReceivableCentsMultipleOf = 1;
+
+export const getFinanceLedgerResponseClientBalancesItemOverdueCentsMin = 0;
+export const getFinanceLedgerResponseClientBalancesItemOverdueCentsMultipleOf = 1;
+
+export const GetFinanceLedgerResponse = zod.object({
+  summary: zod.object({
+    month: zod.string().regex(getFinanceLedgerResponseSummaryMonthRegExp),
+    soldCents: zod
+      .number()
+      .min(getFinanceLedgerResponseSummarySoldCentsMin)
+      .multipleOf(getFinanceLedgerResponseSummarySoldCentsMultipleOf),
+    receivedCents: zod
+      .number()
+      .min(getFinanceLedgerResponseSummaryReceivedCentsMin)
+      .multipleOf(getFinanceLedgerResponseSummaryReceivedCentsMultipleOf),
+    spentCents: zod
+      .number()
+      .min(getFinanceLedgerResponseSummarySpentCentsMin)
+      .multipleOf(getFinanceLedgerResponseSummarySpentCentsMultipleOf),
+    openingBalancesCents: zod
+      .number()
+      .multipleOf(
+        getFinanceLedgerResponseSummaryOpeningBalancesCentsMultipleOf,
+      ),
+    cashBalanceCents: zod
+      .number()
+      .multipleOf(getFinanceLedgerResponseSummaryCashBalanceCentsMultipleOf),
+    receivableCents: zod
+      .number()
+      .min(getFinanceLedgerResponseSummaryReceivableCentsMin)
+      .multipleOf(getFinanceLedgerResponseSummaryReceivableCentsMultipleOf),
+    overdueCents: zod
+      .number()
+      .min(getFinanceLedgerResponseSummaryOverdueCentsMin)
+      .multipleOf(getFinanceLedgerResponseSummaryOverdueCentsMultipleOf),
+    managedMarginCents: zod
+      .number()
+      .multipleOf(getFinanceLedgerResponseSummaryManagedMarginCentsMultipleOf),
+    monthSoldCents: zod
+      .number()
+      .min(getFinanceLedgerResponseSummaryMonthSoldCentsMin)
+      .multipleOf(getFinanceLedgerResponseSummaryMonthSoldCentsMultipleOf),
+    monthReceivedCents: zod
+      .number()
+      .min(getFinanceLedgerResponseSummaryMonthReceivedCentsMin)
+      .multipleOf(getFinanceLedgerResponseSummaryMonthReceivedCentsMultipleOf),
+    monthSpentCents: zod
+      .number()
+      .min(getFinanceLedgerResponseSummaryMonthSpentCentsMin)
+      .multipleOf(getFinanceLedgerResponseSummaryMonthSpentCentsMultipleOf),
+    monthCashFlowCents: zod
+      .number()
+      .multipleOf(getFinanceLedgerResponseSummaryMonthCashFlowCentsMultipleOf),
+  }),
+  accounts: zod.array(
+    zod.object({
+      id: zod.string().uuid(),
+      name: zod.string(),
+      accountType: zod.enum(["bank", "paypal", "cash", "other"]),
+      openingBalanceCents: zod
+        .number()
+        .multipleOf(
+          getFinanceLedgerResponseAccountsItemOpeningBalanceCentsMultipleOf,
+        ),
+      openingBalanceDate: zod.coerce.date().nullable(),
+      active: zod.boolean(),
+    }),
+  ),
+  obligations: zod.array(
+    zod.object({
+      id: zod.string().uuid(),
+      direction: zod.enum(["income", "expense"]),
+      category: zod.string(),
+      description: zod.string(),
+      amountCents: zod
+        .number()
+        .min(1)
+        .multipleOf(
+          getFinanceLedgerResponseObligationsItemAmountCentsMultipleOf,
+        ),
+      dueDate: zod.coerce.date().nullable(),
+      clientId: zod.string().uuid().nullable(),
+      clientName: zod.string().nullable(),
+      projectId: zod.string().uuid().nullable(),
+      projectName: zod.string().nullable(),
+      supplierId: zod.string().uuid().nullable(),
+      sourceType: zod.string(),
+      sourceId: zod.string().nullable(),
+      allocatedCents: zod
+        .number()
+        .min(getFinanceLedgerResponseObligationsItemAllocatedCentsMin)
+        .multipleOf(
+          getFinanceLedgerResponseObligationsItemAllocatedCentsMultipleOf,
+        ),
+      remainingCents: zod
+        .number()
+        .min(getFinanceLedgerResponseObligationsItemRemainingCentsMin)
+        .multipleOf(
+          getFinanceLedgerResponseObligationsItemRemainingCentsMultipleOf,
+        ),
+      overdue: zod.boolean(),
+    }),
+  ),
+  movements: zod.array(
+    zod.object({
+      id: zod.string().uuid(),
+      movementDate: zod.coerce.date(),
+      direction: zod.enum(["income", "expense"]),
+      amountCents: zod
+        .number()
+        .min(1)
+        .multipleOf(getFinanceLedgerResponseMovementsItemAmountCentsMultipleOf),
+      accountId: zod.string().uuid().nullable(),
+      accountName: zod.string().nullable(),
+      paymentMethod: zod.string().nullable(),
+      historical: zod.boolean(),
+      note: zod.string(),
+      allocations: zod.array(
+        zod.object({
+          obligationId: zod.string().uuid(),
+          description: zod.string(),
+          dueDate: zod.coerce.date().nullable(),
+          amountCents: zod
+            .number()
+            .min(1)
+            .multipleOf(
+              getFinanceLedgerResponseMovementsItemAllocationsItemAmountCentsMultipleOf,
+            ),
+        }),
+      ),
+    }),
+  ),
+  historicalCandidates: zod.array(
+    zod.object({
+      sourceType: zod.enum(["project_reported", "legacy_entry"]),
+      id: zod.string().uuid(),
+      direction: zod.enum(["income", "expense"]),
+      category: zod.string(),
+      description: zod.string(),
+      suggestedAmountCents: zod
+        .number()
+        .min(1)
+        .multipleOf(
+          getFinanceLedgerResponseHistoricalCandidatesItemSuggestedAmountCentsMultipleOf,
+        ),
+      suggestedDate: zod.coerce.date().nullable(),
+      clientId: zod.string().uuid().nullable(),
+      clientName: zod.string().nullable(),
+      projectId: zod.string().uuid().nullable(),
+      projectName: zod.string().nullable(),
+    }),
+  ),
+  clientBalances: zod.array(
+    zod.object({
+      clientId: zod.string().uuid(),
+      clientName: zod.string(),
+      soldCents: zod
+        .number()
+        .min(getFinanceLedgerResponseClientBalancesItemSoldCentsMin)
+        .multipleOf(
+          getFinanceLedgerResponseClientBalancesItemSoldCentsMultipleOf,
+        ),
+      receivedCents: zod
+        .number()
+        .min(getFinanceLedgerResponseClientBalancesItemReceivedCentsMin)
+        .multipleOf(
+          getFinanceLedgerResponseClientBalancesItemReceivedCentsMultipleOf,
+        ),
+      receivableCents: zod
+        .number()
+        .min(getFinanceLedgerResponseClientBalancesItemReceivableCentsMin)
+        .multipleOf(
+          getFinanceLedgerResponseClientBalancesItemReceivableCentsMultipleOf,
+        ),
+      overdueCents: zod
+        .number()
+        .min(getFinanceLedgerResponseClientBalancesItemOverdueCentsMin)
+        .multipleOf(
+          getFinanceLedgerResponseClientBalancesItemOverdueCentsMultipleOf,
+        ),
+    }),
+  ),
+});
+
+export const createFinanceAccountBodyNameMax = 120;
+
+export const createFinanceAccountBodyOpeningBalanceCentsMin = -2147483647;
+export const createFinanceAccountBodyOpeningBalanceCentsMax = 2147483647;
+export const createFinanceAccountBodyOpeningBalanceCentsMultipleOf = 1;
+
+export const createFinanceAccountBodyNotesMax = 2000;
+
+export const CreateFinanceAccountBody = zod.object({
+  name: zod.string().min(1).max(createFinanceAccountBodyNameMax),
+  accountType: zod.enum(["bank", "paypal", "cash", "other"]),
+  openingBalanceCents: zod
+    .number()
+    .min(createFinanceAccountBodyOpeningBalanceCentsMin)
+    .max(createFinanceAccountBodyOpeningBalanceCentsMax)
+    .multipleOf(createFinanceAccountBodyOpeningBalanceCentsMultipleOf),
+  openingBalanceDate: zod.coerce.date().nullish(),
+  notes: zod.string().max(createFinanceAccountBodyNotesMax).optional(),
+});
+
+export const createFinanceObligationBodyCategoryMax = 60;
+
+export const createFinanceObligationBodyDescriptionMax = 240;
+
+export const createFinanceObligationBodyAmountCentsMax = 2147483647;
+export const createFinanceObligationBodyAmountCentsMultipleOf = 1;
+
+export const CreateFinanceObligationBody = zod.object({
+  direction: zod.enum(["income", "expense"]),
+  category: zod.string().min(1).max(createFinanceObligationBodyCategoryMax),
+  description: zod
+    .string()
+    .min(1)
+    .max(createFinanceObligationBodyDescriptionMax),
+  amountCents: zod
+    .number()
+    .min(1)
+    .max(createFinanceObligationBodyAmountCentsMax)
+    .multipleOf(createFinanceObligationBodyAmountCentsMultipleOf),
+  dueDate: zod.coerce.date().nullish(),
+  clientId: zod.string().uuid().nullish(),
+  projectId: zod.string().uuid().nullish(),
+  supplierId: zod.string().uuid().nullish(),
+});
+
+export const createFinanceMovementBodyAmountCentsMax = 2147483647;
+export const createFinanceMovementBodyAmountCentsMultipleOf = 1;
+
+export const createFinanceMovementBodyPaymentMethodMax = 100;
+
+export const createFinanceMovementBodyNoteMax = 2000;
+
+export const createFinanceMovementBodyAllocationsItemAmountCentsMax = 2147483647;
+export const createFinanceMovementBodyAllocationsItemAmountCentsMultipleOf = 1;
+
+export const createFinanceMovementBodyAllocationsMax = 100;
+
+export const CreateFinanceMovementBody = zod.object({
+  movementDate: zod.coerce.date(),
+  direction: zod.enum(["income", "expense"]),
+  amountCents: zod
+    .number()
+    .min(1)
+    .max(createFinanceMovementBodyAmountCentsMax)
+    .multipleOf(createFinanceMovementBodyAmountCentsMultipleOf),
+  accountId: zod.string().uuid(),
+  clientId: zod.string().uuid().nullish(),
+  projectId: zod.string().uuid().nullish(),
+  category: zod
+    .enum(["deposit", "balance", "installment", "monthly_fee", "other"])
+    .optional(),
+  paymentMethod: zod
+    .string()
+    .max(createFinanceMovementBodyPaymentMethodMax)
+    .optional(),
+  note: zod.string().max(createFinanceMovementBodyNoteMax).optional(),
+  allocations: zod
+    .array(
+      zod.object({
+        obligationId: zod.string().uuid(),
+        amountCents: zod
+          .number()
+          .min(1)
+          .max(createFinanceMovementBodyAllocationsItemAmountCentsMax)
+          .multipleOf(
+            createFinanceMovementBodyAllocationsItemAmountCentsMultipleOf,
+          ),
+      }),
+    )
+    .max(createFinanceMovementBodyAllocationsMax),
+});
+
+export const reconcileFinanceHistoryBodyAmountCentsMax = 2147483647;
+export const reconcileFinanceHistoryBodyAmountCentsMultipleOf = 1;
+
+export const reconcileFinanceHistoryBodyPaymentMethodMax = 100;
+
+export const reconcileFinanceHistoryBodyNoteMax = 2000;
+
+export const ReconcileFinanceHistoryBody = zod.object({
+  sourceType: zod.enum(["project_reported", "legacy_entry"]),
+  sourceId: zod.string().uuid(),
+  movementDate: zod.coerce.date(),
+  amountCents: zod
+    .number()
+    .min(1)
+    .max(reconcileFinanceHistoryBodyAmountCentsMax)
+    .multipleOf(reconcileFinanceHistoryBodyAmountCentsMultipleOf),
+  accountId: zod.string().uuid(),
+  paymentMethod: zod
+    .string()
+    .max(reconcileFinanceHistoryBodyPaymentMethodMax)
+    .optional(),
+  note: zod.string().max(reconcileFinanceHistoryBodyNoteMax).optional(),
+});
+
+/**
+ * @summary Aggiunge un cliente all’anagrafica contabile
+ */
+export const createAdminFinanceClientBodyNameMax = 160;
+
+export const createAdminFinanceClientBodyCompanyNameMax = 160;
+
+export const createAdminFinanceClientBodyEmailMax = 254;
+
+export const createAdminFinanceClientBodyPhoneMax = 60;
+
+export const createAdminFinanceClientBodyTaxIdMax = 40;
+
+export const createAdminFinanceClientBodyAddressMax = 500;
+
+export const createAdminFinanceClientBodySectorMax = 120;
+
+export const createAdminFinanceClientBodyAcquisitionSourceMax = 160;
+
+export const createAdminFinanceClientBodyStatusMax = 40;
+
+export const createAdminFinanceClientBodyNotesMax = 4000;
+
+export const createAdminFinanceClientBodyDetailsAliasesItemMax = 160;
+
+export const createAdminFinanceClientBodyDetailsAliasesMax = 30;
+
+export const createAdminFinanceClientBodyDetailsAcquisitionSourceMax = 160;
+
+export const createAdminFinanceClientBodyDetailsAcquisitionDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+
+export const CreateAdminFinanceClientBody = zod.object({
+  name: zod.string().min(1).max(createAdminFinanceClientBodyNameMax),
+  companyName: zod
+    .string()
+    .max(createAdminFinanceClientBodyCompanyNameMax)
+    .nullish(),
+  email: zod
+    .string()
+    .email()
+    .max(createAdminFinanceClientBodyEmailMax)
+    .nullish(),
+  phone: zod.string().max(createAdminFinanceClientBodyPhoneMax).nullish(),
+  taxId: zod.string().max(createAdminFinanceClientBodyTaxIdMax).nullish(),
+  address: zod.string().max(createAdminFinanceClientBodyAddressMax).nullish(),
+  sector: zod.string().max(createAdminFinanceClientBodySectorMax).nullish(),
+  acquisitionSource: zod
+    .string()
+    .max(createAdminFinanceClientBodyAcquisitionSourceMax)
+    .nullish(),
+  status: zod.string().max(createAdminFinanceClientBodyStatusMax).nullish(),
+  notes: zod.string().max(createAdminFinanceClientBodyNotesMax).optional(),
+  details: zod
+    .object({
+      aliases: zod
+        .array(
+          zod.string().max(createAdminFinanceClientBodyDetailsAliasesItemMax),
+        )
+        .max(createAdminFinanceClientBodyDetailsAliasesMax)
+        .optional(),
+      acquisitionSource: zod
+        .string()
+        .max(createAdminFinanceClientBodyDetailsAcquisitionSourceMax)
+        .optional(),
+      acquisitionDate: zod
+        .string()
+        .regex(createAdminFinanceClientBodyDetailsAcquisitionDateRegExp)
+        .nullish(),
+    })
+    .optional(),
+});
+
+export const UpdateAdminFinanceClientParams = zod.object({
+  id: zod.coerce.string().uuid(),
+});
+
+export const updateAdminFinanceClientBodyNameMax = 160;
+
+export const updateAdminFinanceClientBodyCompanyNameMax = 160;
+
+export const updateAdminFinanceClientBodyEmailMax = 254;
+
+export const updateAdminFinanceClientBodyPhoneMax = 60;
+
+export const updateAdminFinanceClientBodyTaxIdMax = 40;
+
+export const updateAdminFinanceClientBodyAddressMax = 500;
+
+export const updateAdminFinanceClientBodySectorMax = 120;
+
+export const updateAdminFinanceClientBodyAcquisitionSourceMax = 160;
+
+export const updateAdminFinanceClientBodyStatusMax = 40;
+
+export const updateAdminFinanceClientBodyNotesMax = 4000;
+
+export const updateAdminFinanceClientBodyDetailsAliasesItemMax = 160;
+
+export const updateAdminFinanceClientBodyDetailsAliasesMax = 30;
+
+export const updateAdminFinanceClientBodyDetailsAcquisitionSourceMax = 160;
+
+export const updateAdminFinanceClientBodyDetailsAcquisitionDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+
+export const UpdateAdminFinanceClientBody = zod.object({
+  name: zod.string().min(1).max(updateAdminFinanceClientBodyNameMax).optional(),
+  companyName: zod
+    .string()
+    .max(updateAdminFinanceClientBodyCompanyNameMax)
+    .nullish(),
+  email: zod
+    .string()
+    .email()
+    .max(updateAdminFinanceClientBodyEmailMax)
+    .nullish(),
+  phone: zod.string().max(updateAdminFinanceClientBodyPhoneMax).nullish(),
+  taxId: zod.string().max(updateAdminFinanceClientBodyTaxIdMax).nullish(),
+  address: zod.string().max(updateAdminFinanceClientBodyAddressMax).nullish(),
+  sector: zod.string().max(updateAdminFinanceClientBodySectorMax).nullish(),
+  acquisitionSource: zod
+    .string()
+    .max(updateAdminFinanceClientBodyAcquisitionSourceMax)
+    .nullish(),
+  status: zod.string().max(updateAdminFinanceClientBodyStatusMax).nullish(),
+  notes: zod.string().max(updateAdminFinanceClientBodyNotesMax).optional(),
+  details: zod
+    .object({
+      aliases: zod
+        .array(
+          zod.string().max(updateAdminFinanceClientBodyDetailsAliasesItemMax),
+        )
+        .max(updateAdminFinanceClientBodyDetailsAliasesMax)
+        .optional(),
+      acquisitionSource: zod
+        .string()
+        .max(updateAdminFinanceClientBodyDetailsAcquisitionSourceMax)
+        .optional(),
+      acquisitionDate: zod
+        .string()
+        .regex(updateAdminFinanceClientBodyDetailsAcquisitionDateRegExp)
+        .nullish(),
+    })
+    .optional(),
+});
+
+export const updateAdminFinanceClientResponseDetailsAliasesItemMax = 160;
+
+export const updateAdminFinanceClientResponseDetailsAliasesMax = 30;
+
+export const updateAdminFinanceClientResponseDetailsAcquisitionSourceMax = 160;
+
+export const updateAdminFinanceClientResponseDetailsAcquisitionDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+
+export const UpdateAdminFinanceClientResponse = zod.object({
+  id: zod.string().uuid(),
+  name: zod.string(),
+  companyName: zod.string().nullable(),
+  email: zod.string().email().nullable(),
+  phone: zod.string().nullable(),
+  taxId: zod.string().nullable(),
+  address: zod.string().nullable(),
+  sector: zod.string().nullable(),
+  acquisitionSource: zod.string().nullable(),
+  status: zod.string().nullable(),
+  notes: zod.string(),
+  createdAt: zod.coerce.date(),
+  details: zod
+    .object({
+      aliases: zod
+        .array(
+          zod
+            .string()
+            .max(updateAdminFinanceClientResponseDetailsAliasesItemMax),
+        )
+        .max(updateAdminFinanceClientResponseDetailsAliasesMax)
+        .optional(),
+      acquisitionSource: zod
+        .string()
+        .max(updateAdminFinanceClientResponseDetailsAcquisitionSourceMax)
+        .optional(),
+      acquisitionDate: zod
+        .string()
+        .regex(updateAdminFinanceClientResponseDetailsAcquisitionDateRegExp)
+        .nullish(),
+    })
+    .optional(),
+});
+
+export const ListAdminFinanceSuppliersResponseItem = zod.object({
+  id: zod.string().uuid(),
+  name: zod.string(),
+  category: zod.enum([
+    "advertising",
+    "hosting",
+    "software",
+    "domains",
+    "professional",
+    "administration",
+    "equipment",
+    "other",
+  ]),
+  taxId: zod.string().nullable(),
+  address: zod.string().nullable(),
+  email: zod.string().email().nullable(),
+  website: zod.string().nullable(),
+  notes: zod.string(),
+  active: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const ListAdminFinanceSuppliersResponse = zod.array(
+  ListAdminFinanceSuppliersResponseItem,
+);
+
+export const createAdminFinanceSupplierBodyNameMax = 160;
+
+export const createAdminFinanceSupplierBodyTaxIdMax = 40;
+
+export const createAdminFinanceSupplierBodyAddressMax = 240;
+
+export const createAdminFinanceSupplierBodyEmailMax = 254;
+
+export const createAdminFinanceSupplierBodyWebsiteMax = 2048;
+
+export const createAdminFinanceSupplierBodyNotesMax = 4000;
+
+export const CreateAdminFinanceSupplierBody = zod.object({
+  name: zod.string().min(1).max(createAdminFinanceSupplierBodyNameMax),
+  category: zod.enum([
+    "advertising",
+    "hosting",
+    "software",
+    "domains",
+    "professional",
+    "administration",
+    "equipment",
+    "other",
+  ]),
+  taxId: zod.string().max(createAdminFinanceSupplierBodyTaxIdMax).nullish(),
+  address: zod.string().max(createAdminFinanceSupplierBodyAddressMax).nullish(),
+  email: zod
+    .string()
+    .email()
+    .max(createAdminFinanceSupplierBodyEmailMax)
+    .nullish(),
+  website: zod.string().max(createAdminFinanceSupplierBodyWebsiteMax).nullish(),
+  notes: zod.string().max(createAdminFinanceSupplierBodyNotesMax).optional(),
+});
+
+export const UpdateAdminFinanceSupplierParams = zod.object({
+  id: zod.coerce.string().uuid(),
+});
+
+export const updateAdminFinanceSupplierBodyNameMax = 160;
+
+export const updateAdminFinanceSupplierBodyTaxIdMax = 40;
+
+export const updateAdminFinanceSupplierBodyAddressMax = 240;
+
+export const updateAdminFinanceSupplierBodyEmailMax = 254;
+
+export const updateAdminFinanceSupplierBodyWebsiteMax = 2048;
+
+export const updateAdminFinanceSupplierBodyNotesMax = 4000;
+
+export const UpdateAdminFinanceSupplierBody = zod.object({
+  name: zod
+    .string()
+    .min(1)
+    .max(updateAdminFinanceSupplierBodyNameMax)
+    .optional(),
+  category: zod
+    .enum([
+      "advertising",
+      "hosting",
+      "software",
+      "domains",
+      "professional",
+      "administration",
+      "equipment",
+      "other",
+    ])
+    .optional(),
+  taxId: zod.string().max(updateAdminFinanceSupplierBodyTaxIdMax).nullish(),
+  address: zod.string().max(updateAdminFinanceSupplierBodyAddressMax).nullish(),
+  email: zod
+    .string()
+    .email()
+    .max(updateAdminFinanceSupplierBodyEmailMax)
+    .nullish(),
+  website: zod.string().max(updateAdminFinanceSupplierBodyWebsiteMax).nullish(),
+  notes: zod.string().max(updateAdminFinanceSupplierBodyNotesMax).optional(),
+  active: zod.boolean().optional(),
+});
+
+export const UpdateAdminFinanceSupplierResponse = zod.object({
+  id: zod.string().uuid(),
+  name: zod.string(),
+  category: zod.enum([
+    "advertising",
+    "hosting",
+    "software",
+    "domains",
+    "professional",
+    "administration",
+    "equipment",
+    "other",
+  ]),
+  taxId: zod.string().nullable(),
+  address: zod.string().nullable(),
+  email: zod.string().email().nullable(),
+  website: zod.string().nullable(),
+  notes: zod.string(),
+  active: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Registra un nuovo lavoro
+ */
+export const createAdminFinanceProjectBodyNameMax = 160;
+
+export const createAdminFinanceProjectBodyTotalAmountCentsMin = 0;
+export const createAdminFinanceProjectBodyTotalAmountCentsMax = 2147483647;
+export const createAdminFinanceProjectBodyTotalAmountCentsMultipleOf = 1;
+
+export const createAdminFinanceProjectBodyDepositAmountCentsMin = 0;
+export const createAdminFinanceProjectBodyDepositAmountCentsMax = 2147483647;
+export const createAdminFinanceProjectBodyDepositAmountCentsMultipleOf = 1;
+
+export const createAdminFinanceProjectBodyInstallmentCountMin = 2;
+export const createAdminFinanceProjectBodyInstallmentCountMax = 60;
+export const createAdminFinanceProjectBodyInstallmentCountMultipleOf = 1;
+
+export const createAdminFinanceProjectBodyStartDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const createAdminFinanceProjectBodyDeliveryDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const createAdminFinanceProjectBodyServiceDescriptionMax = 2000;
+
+export const createAdminFinanceProjectBodyNotesMax = 4000;
+
+export const createAdminFinanceProjectBodyDetailsConfirmedDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const createAdminFinanceProjectBodyDetailsServiceMax = 160;
+
+export const createAdminFinanceProjectBodyDetailsExtraCentsMin = 0;
+export const createAdminFinanceProjectBodyDetailsExtraCentsMax = 2147483647;
+export const createAdminFinanceProjectBodyDetailsExtraCentsMultipleOf = 1;
+
+export const createAdminFinanceProjectBodyDetailsReportedReceivedCentsMin = 0;
+export const createAdminFinanceProjectBodyDetailsReportedReceivedCentsMax = 2147483647;
+export const createAdminFinanceProjectBodyDetailsReportedReceivedCentsMultipleOf = 1;
+
+export const createAdminFinanceProjectBodyDetailsConfirmedResidualCentsMin = 0;
+export const createAdminFinanceProjectBodyDetailsConfirmedResidualCentsMax = 2147483647;
+export const createAdminFinanceProjectBodyDetailsConfirmedResidualCentsMultipleOf = 1;
+
+export const createAdminFinanceProjectBodyDetailsReconciliationNotesMax = 4000;
+
+export const CreateAdminFinanceProjectBody = zod.object({
+  clientId: zod.string().uuid(),
+  name: zod.string().min(1).max(createAdminFinanceProjectBodyNameMax),
+  totalAmountCents: zod
+    .number()
+    .min(createAdminFinanceProjectBodyTotalAmountCentsMin)
+    .max(createAdminFinanceProjectBodyTotalAmountCentsMax)
+    .multipleOf(createAdminFinanceProjectBodyTotalAmountCentsMultipleOf),
+  paymentType: zod.enum(["single", "advance", "installments"]),
+  depositAmountCents: zod
+    .number()
+    .min(createAdminFinanceProjectBodyDepositAmountCentsMin)
+    .max(createAdminFinanceProjectBodyDepositAmountCentsMax)
+    .multipleOf(createAdminFinanceProjectBodyDepositAmountCentsMultipleOf)
+    .nullish(),
+  installmentCount: zod
+    .number()
+    .min(createAdminFinanceProjectBodyInstallmentCountMin)
+    .max(createAdminFinanceProjectBodyInstallmentCountMax)
+    .multipleOf(createAdminFinanceProjectBodyInstallmentCountMultipleOf)
+    .nullish(),
+  workType: zod
+    .union([
+      zod.literal("website"),
+      zod.literal("web_app"),
+      zod.literal("management"),
+      zod.literal("ecommerce"),
+      zod.literal("ads"),
+      zod.literal("seo"),
+      zod.literal("other"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  status: zod
+    .union([
+      zod.literal("waiting_deposit"),
+      zod.literal("in_progress"),
+      zod.literal("in_review"),
+      zod.literal("delivered"),
+      zod.literal("closed"),
+      zod.literal("cancelled"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  startDate: zod
+    .string()
+    .regex(createAdminFinanceProjectBodyStartDateRegExp)
+    .nullish(),
+  deliveryDate: zod
+    .string()
+    .regex(createAdminFinanceProjectBodyDeliveryDateRegExp)
+    .nullish(),
+  serviceDescription: zod
+    .string()
+    .max(createAdminFinanceProjectBodyServiceDescriptionMax)
+    .nullish(),
+  technicalReferences: zod.record(zod.string(), zod.unknown()).optional(),
+  notes: zod.string().max(createAdminFinanceProjectBodyNotesMax).optional(),
+  details: zod
+    .object({
+      commercialState: zod
+        .enum(["contact", "demo", "quote", "confirmed"])
+        .optional(),
+      operationalState: zod
+        .enum(["not_started", "working", "delivered"])
+        .optional(),
+      agreementConfirmed: zod.boolean().optional(),
+      amountKnown: zod.boolean().optional(),
+      creditReview: zod.boolean().optional(),
+      confirmedDate: zod
+        .string()
+        .regex(createAdminFinanceProjectBodyDetailsConfirmedDateRegExp)
+        .nullish(),
+      service: zod
+        .string()
+        .max(createAdminFinanceProjectBodyDetailsServiceMax)
+        .optional(),
+      extraCents: zod
+        .number()
+        .min(createAdminFinanceProjectBodyDetailsExtraCentsMin)
+        .max(createAdminFinanceProjectBodyDetailsExtraCentsMax)
+        .multipleOf(createAdminFinanceProjectBodyDetailsExtraCentsMultipleOf)
+        .optional(),
+      reportedReceivedCents: zod
+        .number()
+        .min(createAdminFinanceProjectBodyDetailsReportedReceivedCentsMin)
+        .max(createAdminFinanceProjectBodyDetailsReportedReceivedCentsMax)
+        .multipleOf(
+          createAdminFinanceProjectBodyDetailsReportedReceivedCentsMultipleOf,
+        )
+        .nullish(),
+      confirmedResidualCents: zod
+        .number()
+        .min(createAdminFinanceProjectBodyDetailsConfirmedResidualCentsMin)
+        .max(createAdminFinanceProjectBodyDetailsConfirmedResidualCentsMax)
+        .multipleOf(
+          createAdminFinanceProjectBodyDetailsConfirmedResidualCentsMultipleOf,
+        )
+        .nullish(),
+      reconciliationNotes: zod
+        .string()
+        .max(createAdminFinanceProjectBodyDetailsReconciliationNotesMax)
+        .optional(),
+    })
+    .optional(),
+});
+
+export const UpdateAdminFinanceProjectParams = zod.object({
+  id: zod.coerce.string().uuid(),
+});
+
+export const updateAdminFinanceProjectBodyNameMax = 160;
+
+export const updateAdminFinanceProjectBodyTotalAmountCentsMin = 0;
+export const updateAdminFinanceProjectBodyTotalAmountCentsMax = 2147483647;
+export const updateAdminFinanceProjectBodyTotalAmountCentsMultipleOf = 1;
+
+export const updateAdminFinanceProjectBodyDepositAmountCentsMin = 0;
+export const updateAdminFinanceProjectBodyDepositAmountCentsMax = 2147483647;
+export const updateAdminFinanceProjectBodyDepositAmountCentsMultipleOf = 1;
+
+export const updateAdminFinanceProjectBodyInstallmentCountMin = 2;
+export const updateAdminFinanceProjectBodyInstallmentCountMax = 60;
+export const updateAdminFinanceProjectBodyInstallmentCountMultipleOf = 1;
+
+export const updateAdminFinanceProjectBodyStartDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const updateAdminFinanceProjectBodyDeliveryDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const updateAdminFinanceProjectBodyServiceDescriptionMax = 2000;
+
+export const updateAdminFinanceProjectBodyNotesMax = 4000;
+
+export const updateAdminFinanceProjectBodyDetailsConfirmedDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const updateAdminFinanceProjectBodyDetailsServiceMax = 160;
+
+export const updateAdminFinanceProjectBodyDetailsExtraCentsMin = 0;
+export const updateAdminFinanceProjectBodyDetailsExtraCentsMax = 2147483647;
+export const updateAdminFinanceProjectBodyDetailsExtraCentsMultipleOf = 1;
+
+export const updateAdminFinanceProjectBodyDetailsReportedReceivedCentsMin = 0;
+export const updateAdminFinanceProjectBodyDetailsReportedReceivedCentsMax = 2147483647;
+export const updateAdminFinanceProjectBodyDetailsReportedReceivedCentsMultipleOf = 1;
+
+export const updateAdminFinanceProjectBodyDetailsConfirmedResidualCentsMin = 0;
+export const updateAdminFinanceProjectBodyDetailsConfirmedResidualCentsMax = 2147483647;
+export const updateAdminFinanceProjectBodyDetailsConfirmedResidualCentsMultipleOf = 1;
+
+export const updateAdminFinanceProjectBodyDetailsReconciliationNotesMax = 4000;
+
+export const UpdateAdminFinanceProjectBody = zod.object({
+  clientId: zod.string().uuid().optional(),
+  name: zod
+    .string()
+    .min(1)
+    .max(updateAdminFinanceProjectBodyNameMax)
+    .optional(),
+  totalAmountCents: zod
+    .number()
+    .min(updateAdminFinanceProjectBodyTotalAmountCentsMin)
+    .max(updateAdminFinanceProjectBodyTotalAmountCentsMax)
+    .multipleOf(updateAdminFinanceProjectBodyTotalAmountCentsMultipleOf)
+    .optional(),
+  paymentType: zod.enum(["single", "advance", "installments"]).optional(),
+  depositAmountCents: zod
+    .number()
+    .min(updateAdminFinanceProjectBodyDepositAmountCentsMin)
+    .max(updateAdminFinanceProjectBodyDepositAmountCentsMax)
+    .multipleOf(updateAdminFinanceProjectBodyDepositAmountCentsMultipleOf)
+    .nullish(),
+  installmentCount: zod
+    .number()
+    .min(updateAdminFinanceProjectBodyInstallmentCountMin)
+    .max(updateAdminFinanceProjectBodyInstallmentCountMax)
+    .multipleOf(updateAdminFinanceProjectBodyInstallmentCountMultipleOf)
+    .nullish(),
+  workType: zod
+    .union([
+      zod.literal("website"),
+      zod.literal("web_app"),
+      zod.literal("management"),
+      zod.literal("ecommerce"),
+      zod.literal("ads"),
+      zod.literal("seo"),
+      zod.literal("other"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  status: zod
+    .union([
+      zod.literal("waiting_deposit"),
+      zod.literal("in_progress"),
+      zod.literal("in_review"),
+      zod.literal("delivered"),
+      zod.literal("closed"),
+      zod.literal("cancelled"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  startDate: zod
+    .string()
+    .regex(updateAdminFinanceProjectBodyStartDateRegExp)
+    .nullish(),
+  deliveryDate: zod
+    .string()
+    .regex(updateAdminFinanceProjectBodyDeliveryDateRegExp)
+    .nullish(),
+  serviceDescription: zod
+    .string()
+    .max(updateAdminFinanceProjectBodyServiceDescriptionMax)
+    .nullish(),
+  technicalReferences: zod.record(zod.string(), zod.unknown()).optional(),
+  notes: zod.string().max(updateAdminFinanceProjectBodyNotesMax).optional(),
+  active: zod.boolean().optional(),
+  details: zod
+    .object({
+      commercialState: zod
+        .enum(["contact", "demo", "quote", "confirmed"])
+        .optional(),
+      operationalState: zod
+        .enum(["not_started", "working", "delivered"])
+        .optional(),
+      agreementConfirmed: zod.boolean().optional(),
+      amountKnown: zod.boolean().optional(),
+      creditReview: zod.boolean().optional(),
+      confirmedDate: zod
+        .string()
+        .regex(updateAdminFinanceProjectBodyDetailsConfirmedDateRegExp)
+        .nullish(),
+      service: zod
+        .string()
+        .max(updateAdminFinanceProjectBodyDetailsServiceMax)
+        .optional(),
+      extraCents: zod
+        .number()
+        .min(updateAdminFinanceProjectBodyDetailsExtraCentsMin)
+        .max(updateAdminFinanceProjectBodyDetailsExtraCentsMax)
+        .multipleOf(updateAdminFinanceProjectBodyDetailsExtraCentsMultipleOf)
+        .optional(),
+      reportedReceivedCents: zod
+        .number()
+        .min(updateAdminFinanceProjectBodyDetailsReportedReceivedCentsMin)
+        .max(updateAdminFinanceProjectBodyDetailsReportedReceivedCentsMax)
+        .multipleOf(
+          updateAdminFinanceProjectBodyDetailsReportedReceivedCentsMultipleOf,
+        )
+        .nullish(),
+      confirmedResidualCents: zod
+        .number()
+        .min(updateAdminFinanceProjectBodyDetailsConfirmedResidualCentsMin)
+        .max(updateAdminFinanceProjectBodyDetailsConfirmedResidualCentsMax)
+        .multipleOf(
+          updateAdminFinanceProjectBodyDetailsConfirmedResidualCentsMultipleOf,
+        )
+        .nullish(),
+      reconciliationNotes: zod
+        .string()
+        .max(updateAdminFinanceProjectBodyDetailsReconciliationNotesMax)
+        .optional(),
+    })
+    .optional(),
+});
+
+export const updateAdminFinanceProjectResponseTotalAmountCentsMin = 0;
+export const updateAdminFinanceProjectResponseTotalAmountCentsMax = 2147483647;
+export const updateAdminFinanceProjectResponseTotalAmountCentsMultipleOf = 1;
+
+export const updateAdminFinanceProjectResponseDepositAmountCentsMin = 0;
+export const updateAdminFinanceProjectResponseDepositAmountCentsMax = 2147483647;
+export const updateAdminFinanceProjectResponseDepositAmountCentsMultipleOf = 1;
+
+export const updateAdminFinanceProjectResponseInstallmentCountMin = 2;
+export const updateAdminFinanceProjectResponseInstallmentCountMax = 60;
+export const updateAdminFinanceProjectResponseInstallmentCountMultipleOf = 1;
+
+export const updateAdminFinanceProjectResponseStartDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const updateAdminFinanceProjectResponseDeliveryDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const updateAdminFinanceProjectResponseServiceDescriptionMax = 2000;
+
+export const updateAdminFinanceProjectResponseReceivedCentsMin = 0;
+export const updateAdminFinanceProjectResponseReceivedCentsMultipleOf = 1;
+
+export const updateAdminFinanceProjectResponseOutstandingCentsMin = 0;
+export const updateAdminFinanceProjectResponseOutstandingCentsMultipleOf = 1;
+
+export const updateAdminFinanceProjectResponseDetailsConfirmedDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+export const updateAdminFinanceProjectResponseDetailsServiceMax = 160;
+
+export const updateAdminFinanceProjectResponseDetailsExtraCentsMin = 0;
+export const updateAdminFinanceProjectResponseDetailsExtraCentsMax = 2147483647;
+export const updateAdminFinanceProjectResponseDetailsExtraCentsMultipleOf = 1;
+
+export const updateAdminFinanceProjectResponseDetailsReportedReceivedCentsMin = 0;
+export const updateAdminFinanceProjectResponseDetailsReportedReceivedCentsMax = 2147483647;
+export const updateAdminFinanceProjectResponseDetailsReportedReceivedCentsMultipleOf = 1;
+
+export const updateAdminFinanceProjectResponseDetailsConfirmedResidualCentsMin = 0;
+export const updateAdminFinanceProjectResponseDetailsConfirmedResidualCentsMax = 2147483647;
+export const updateAdminFinanceProjectResponseDetailsConfirmedResidualCentsMultipleOf = 1;
+
+export const updateAdminFinanceProjectResponseDetailsReconciliationNotesMax = 4000;
+
+export const UpdateAdminFinanceProjectResponse = zod.object({
+  id: zod.string().uuid(),
+  clientId: zod.string().uuid().nullable(),
+  clientName: zod.string(),
+  name: zod.string(),
+  totalAmountCents: zod
+    .number()
+    .min(updateAdminFinanceProjectResponseTotalAmountCentsMin)
+    .max(updateAdminFinanceProjectResponseTotalAmountCentsMax)
+    .multipleOf(updateAdminFinanceProjectResponseTotalAmountCentsMultipleOf),
+  paymentType: zod.enum(["single", "advance", "installments"]),
+  depositAmountCents: zod
+    .number()
+    .min(updateAdminFinanceProjectResponseDepositAmountCentsMin)
+    .max(updateAdminFinanceProjectResponseDepositAmountCentsMax)
+    .multipleOf(updateAdminFinanceProjectResponseDepositAmountCentsMultipleOf)
+    .nullable(),
+  installmentCount: zod
+    .number()
+    .min(updateAdminFinanceProjectResponseInstallmentCountMin)
+    .max(updateAdminFinanceProjectResponseInstallmentCountMax)
+    .multipleOf(updateAdminFinanceProjectResponseInstallmentCountMultipleOf)
+    .nullable(),
+  workType: zod
+    .union([
+      zod.literal("website"),
+      zod.literal("web_app"),
+      zod.literal("management"),
+      zod.literal("ecommerce"),
+      zod.literal("ads"),
+      zod.literal("seo"),
+      zod.literal("other"),
+      zod.literal(null),
+    ])
+    .nullable(),
+  status: zod
+    .union([
+      zod.literal("waiting_deposit"),
+      zod.literal("in_progress"),
+      zod.literal("in_review"),
+      zod.literal("delivered"),
+      zod.literal("closed"),
+      zod.literal("cancelled"),
+      zod.literal(null),
+    ])
+    .nullable(),
+  startDate: zod
+    .string()
+    .regex(updateAdminFinanceProjectResponseStartDateRegExp)
+    .nullable(),
+  deliveryDate: zod
+    .string()
+    .regex(updateAdminFinanceProjectResponseDeliveryDateRegExp)
+    .nullable(),
+  serviceDescription: zod
+    .string()
+    .max(updateAdminFinanceProjectResponseServiceDescriptionMax)
+    .nullable(),
+  technicalReferences: zod.record(zod.string(), zod.unknown()),
+  notes: zod.string(),
+  active: zod.boolean(),
+  createdAt: zod.coerce.date(),
+  receivedCents: zod
+    .number()
+    .min(updateAdminFinanceProjectResponseReceivedCentsMin)
+    .multipleOf(updateAdminFinanceProjectResponseReceivedCentsMultipleOf),
+  outstandingCents: zod
+    .number()
+    .min(updateAdminFinanceProjectResponseOutstandingCentsMin)
+    .multipleOf(updateAdminFinanceProjectResponseOutstandingCentsMultipleOf),
+  details: zod
+    .object({
+      commercialState: zod
+        .enum(["contact", "demo", "quote", "confirmed"])
+        .optional(),
+      operationalState: zod
+        .enum(["not_started", "working", "delivered"])
+        .optional(),
+      agreementConfirmed: zod.boolean().optional(),
+      amountKnown: zod.boolean().optional(),
+      creditReview: zod.boolean().optional(),
+      confirmedDate: zod
+        .string()
+        .regex(updateAdminFinanceProjectResponseDetailsConfirmedDateRegExp)
+        .nullish(),
+      service: zod
+        .string()
+        .max(updateAdminFinanceProjectResponseDetailsServiceMax)
+        .optional(),
+      extraCents: zod
+        .number()
+        .min(updateAdminFinanceProjectResponseDetailsExtraCentsMin)
+        .max(updateAdminFinanceProjectResponseDetailsExtraCentsMax)
+        .multipleOf(
+          updateAdminFinanceProjectResponseDetailsExtraCentsMultipleOf,
+        )
+        .optional(),
+      reportedReceivedCents: zod
+        .number()
+        .min(updateAdminFinanceProjectResponseDetailsReportedReceivedCentsMin)
+        .max(updateAdminFinanceProjectResponseDetailsReportedReceivedCentsMax)
+        .multipleOf(
+          updateAdminFinanceProjectResponseDetailsReportedReceivedCentsMultipleOf,
+        )
+        .nullish(),
+      confirmedResidualCents: zod
+        .number()
+        .min(updateAdminFinanceProjectResponseDetailsConfirmedResidualCentsMin)
+        .max(updateAdminFinanceProjectResponseDetailsConfirmedResidualCentsMax)
+        .multipleOf(
+          updateAdminFinanceProjectResponseDetailsConfirmedResidualCentsMultipleOf,
+        )
+        .nullish(),
+      reconciliationNotes: zod
+        .string()
+        .max(updateAdminFinanceProjectResponseDetailsReconciliationNotesMax)
+        .optional(),
+    })
+    .optional(),
+});
+
+/**
+ * @summary Registra una scadenza, un incasso o una spesa
+ */
+export const createAdminFinanceEntryBodyDescriptionMax = 240;
+
+export const createAdminFinanceEntryBodyAmountCentsMax = 2147483647;
+export const createAdminFinanceEntryBodyAmountCentsMultipleOf = 1;
+
+export const createAdminFinanceEntryBodyPaidDefault = false;
+export const createAdminFinanceEntryBodyRepeatMonthlyDefault = false;
+export const createAdminFinanceEntryBodyDetailsSupplierMax = 160;
+
+export const createAdminFinanceEntryBodyDetailsOriginalCentsMax = 2147483647;
+export const createAdminFinanceEntryBodyDetailsOriginalCentsMultipleOf = 1;
+
+export const createAdminFinanceEntryBodyDetailsExchangeRateExclusiveMin = 0;
+export const createAdminFinanceEntryBodyDetailsExchangeRateMax = 1000;
+
+export const createAdminFinanceEntryBodyDetailsMethodMax = 100;
+
+export const createAdminFinanceEntryBodyDetailsNotesMax = 4000;
+
+export const createAdminFinanceEntryBodyDetailsDocumentPathMax = 500;
+
+export const createAdminFinanceEntryBodyDetailsInstallmentMax = 100;
+
+export const createAdminFinanceEntryBodyDetailsExternalReferenceMax = 200;
+
+export const createAdminFinanceEntryBodyDetailsPaidDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+
+export const CreateAdminFinanceEntryBody = zod.object({
+  projectId: zod.string().uuid().nullish(),
+  direction: zod.enum(["income", "expense"]),
+  category: zod.enum([
+    "deposit",
+    "balance",
+    "installment",
+    "monthly_fee",
+    "facebook",
+    "google",
+    "replit",
+    "canva",
+    "hosting",
+    "domains",
+    "software",
+    "administration",
+    "accountant",
+    "consulting",
+    "equipment",
+    "research",
+    "other",
+  ]),
+  description: zod
+    .string()
+    .min(1)
+    .max(createAdminFinanceEntryBodyDescriptionMax),
+  amountCents: zod
+    .number()
+    .min(1)
+    .max(createAdminFinanceEntryBodyAmountCentsMax)
+    .multipleOf(createAdminFinanceEntryBodyAmountCentsMultipleOf),
+  dueDate: zod.coerce.date(),
+  paid: zod.boolean().default(createAdminFinanceEntryBodyPaidDefault),
+  repeatMonthly: zod
+    .boolean()
+    .default(createAdminFinanceEntryBodyRepeatMonthlyDefault),
+  details: zod
+    .object({
+      supplier: zod
+        .string()
+        .max(createAdminFinanceEntryBodyDetailsSupplierMax)
+        .optional(),
+      currency: zod.enum(["EUR", "USD"]).optional(),
+      originalCents: zod
+        .number()
+        .min(1)
+        .max(createAdminFinanceEntryBodyDetailsOriginalCentsMax)
+        .multipleOf(createAdminFinanceEntryBodyDetailsOriginalCentsMultipleOf)
+        .nullish(),
+      exchangeRate: zod
+        .number()
+        .gt(createAdminFinanceEntryBodyDetailsExchangeRateExclusiveMin)
+        .max(createAdminFinanceEntryBodyDetailsExchangeRateMax)
+        .nullish(),
+      amountConfirmed: zod.boolean().optional(),
+      reconciliation: zod
+        .enum(["unverified", "reconciled", "reported"])
+        .optional(),
+      method: zod
+        .string()
+        .max(createAdminFinanceEntryBodyDetailsMethodMax)
+        .optional(),
+      notes: zod
+        .string()
+        .max(createAdminFinanceEntryBodyDetailsNotesMax)
+        .optional(),
+      classification: zod
+        .enum([
+          "commercial",
+          "prototype",
+          "research_review",
+          "hosting",
+          "maintenance",
+          "training",
+          "other",
+        ])
+        .optional(),
+      documentPath: zod
+        .string()
+        .max(createAdminFinanceEntryBodyDetailsDocumentPathMax)
+        .nullish(),
+      installment: zod
+        .string()
+        .max(createAdminFinanceEntryBodyDetailsInstallmentMax)
+        .optional(),
+      externalReference: zod
+        .string()
+        .max(createAdminFinanceEntryBodyDetailsExternalReferenceMax)
+        .optional(),
+      acquisitionCost: zod.boolean().optional(),
+      paidDate: zod
+        .string()
+        .regex(createAdminFinanceEntryBodyDetailsPaidDateRegExp)
+        .nullish(),
+      clientId: zod.string().uuid().nullish(),
+      supplierId: zod.string().uuid().nullish(),
+      recurringId: zod.string().uuid().nullish(),
+      cancelled: zod.boolean().optional(),
+    })
+    .optional(),
+});
+
+export const UpdateAdminFinanceEntryParams = zod.object({
+  id: zod.coerce.string().uuid(),
+});
+
+export const updateAdminFinanceEntryBodyDescriptionMax = 240;
+
+export const updateAdminFinanceEntryBodyAmountCentsMax = 2147483647;
+export const updateAdminFinanceEntryBodyAmountCentsMultipleOf = 1;
+
+export const updateAdminFinanceEntryBodyDetailsSupplierMax = 160;
+
+export const updateAdminFinanceEntryBodyDetailsOriginalCentsMax = 2147483647;
+export const updateAdminFinanceEntryBodyDetailsOriginalCentsMultipleOf = 1;
+
+export const updateAdminFinanceEntryBodyDetailsExchangeRateExclusiveMin = 0;
+export const updateAdminFinanceEntryBodyDetailsExchangeRateMax = 1000;
+
+export const updateAdminFinanceEntryBodyDetailsMethodMax = 100;
+
+export const updateAdminFinanceEntryBodyDetailsNotesMax = 4000;
+
+export const updateAdminFinanceEntryBodyDetailsDocumentPathMax = 500;
+
+export const updateAdminFinanceEntryBodyDetailsInstallmentMax = 100;
+
+export const updateAdminFinanceEntryBodyDetailsExternalReferenceMax = 200;
+
+export const updateAdminFinanceEntryBodyDetailsPaidDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+
+export const UpdateAdminFinanceEntryBody = zod.object({
+  category: zod
+    .enum([
+      "deposit",
+      "balance",
+      "installment",
+      "monthly_fee",
+      "facebook",
+      "google",
+      "replit",
+      "canva",
+      "hosting",
+      "domains",
+      "software",
+      "administration",
+      "accountant",
+      "consulting",
+      "equipment",
+      "research",
+      "other",
+    ])
+    .optional(),
+  description: zod
+    .string()
+    .min(1)
+    .max(updateAdminFinanceEntryBodyDescriptionMax)
+    .optional(),
+  amountCents: zod
+    .number()
+    .min(1)
+    .max(updateAdminFinanceEntryBodyAmountCentsMax)
+    .multipleOf(updateAdminFinanceEntryBodyAmountCentsMultipleOf)
+    .optional(),
+  dueDate: zod.coerce.date().optional(),
+  repeatMonthly: zod.boolean().optional(),
+  paid: zod.boolean().optional(),
+  projectId: zod.string().uuid().nullish(),
+  details: zod
+    .object({
+      supplier: zod
+        .string()
+        .max(updateAdminFinanceEntryBodyDetailsSupplierMax)
+        .optional(),
+      currency: zod.enum(["EUR", "USD"]).optional(),
+      originalCents: zod
+        .number()
+        .min(1)
+        .max(updateAdminFinanceEntryBodyDetailsOriginalCentsMax)
+        .multipleOf(updateAdminFinanceEntryBodyDetailsOriginalCentsMultipleOf)
+        .nullish(),
+      exchangeRate: zod
+        .number()
+        .gt(updateAdminFinanceEntryBodyDetailsExchangeRateExclusiveMin)
+        .max(updateAdminFinanceEntryBodyDetailsExchangeRateMax)
+        .nullish(),
+      amountConfirmed: zod.boolean().optional(),
+      reconciliation: zod
+        .enum(["unverified", "reconciled", "reported"])
+        .optional(),
+      method: zod
+        .string()
+        .max(updateAdminFinanceEntryBodyDetailsMethodMax)
+        .optional(),
+      notes: zod
+        .string()
+        .max(updateAdminFinanceEntryBodyDetailsNotesMax)
+        .optional(),
+      classification: zod
+        .enum([
+          "commercial",
+          "prototype",
+          "research_review",
+          "hosting",
+          "maintenance",
+          "training",
+          "other",
+        ])
+        .optional(),
+      documentPath: zod
+        .string()
+        .max(updateAdminFinanceEntryBodyDetailsDocumentPathMax)
+        .nullish(),
+      installment: zod
+        .string()
+        .max(updateAdminFinanceEntryBodyDetailsInstallmentMax)
+        .optional(),
+      externalReference: zod
+        .string()
+        .max(updateAdminFinanceEntryBodyDetailsExternalReferenceMax)
+        .optional(),
+      acquisitionCost: zod.boolean().optional(),
+      paidDate: zod
+        .string()
+        .regex(updateAdminFinanceEntryBodyDetailsPaidDateRegExp)
+        .nullish(),
+      clientId: zod.string().uuid().nullish(),
+      supplierId: zod.string().uuid().nullish(),
+      recurringId: zod.string().uuid().nullish(),
+      cancelled: zod.boolean().optional(),
+    })
+    .optional(),
+});
+
+export const updateAdminFinanceEntryResponseAmountCentsMax = 2147483647;
+export const updateAdminFinanceEntryResponseAmountCentsMultipleOf = 1;
+
+export const updateAdminFinanceEntryResponseDetailsSupplierMax = 160;
+
+export const updateAdminFinanceEntryResponseDetailsOriginalCentsMax = 2147483647;
+export const updateAdminFinanceEntryResponseDetailsOriginalCentsMultipleOf = 1;
+
+export const updateAdminFinanceEntryResponseDetailsExchangeRateExclusiveMin = 0;
+export const updateAdminFinanceEntryResponseDetailsExchangeRateMax = 1000;
+
+export const updateAdminFinanceEntryResponseDetailsMethodMax = 100;
+
+export const updateAdminFinanceEntryResponseDetailsNotesMax = 4000;
+
+export const updateAdminFinanceEntryResponseDetailsDocumentPathMax = 500;
+
+export const updateAdminFinanceEntryResponseDetailsInstallmentMax = 100;
+
+export const updateAdminFinanceEntryResponseDetailsExternalReferenceMax = 200;
+
+export const updateAdminFinanceEntryResponseDetailsPaidDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+
+export const UpdateAdminFinanceEntryResponse = zod.object({
+  id: zod.string().uuid(),
+  projectId: zod.string().uuid().nullable(),
+  projectName: zod.string().nullable(),
+  clientName: zod.string().nullable(),
+  direction: zod.enum(["income", "expense"]),
+  category: zod.enum([
+    "deposit",
+    "balance",
+    "installment",
+    "monthly_fee",
+    "facebook",
+    "google",
+    "replit",
+    "canva",
+    "hosting",
+    "domains",
+    "software",
+    "administration",
+    "accountant",
+    "consulting",
+    "equipment",
+    "research",
+    "other",
+  ]),
+  description: zod.string(),
+  amountCents: zod
+    .number()
+    .min(1)
+    .max(updateAdminFinanceEntryResponseAmountCentsMax)
+    .multipleOf(updateAdminFinanceEntryResponseAmountCentsMultipleOf),
+  dueDate: zod.coerce.date(),
+  paidAt: zod.coerce.date().nullable(),
+  repeatMonthly: zod.boolean(),
+  createdAt: zod.coerce.date(),
+  details: zod
+    .object({
+      supplier: zod
+        .string()
+        .max(updateAdminFinanceEntryResponseDetailsSupplierMax)
+        .optional(),
+      currency: zod.enum(["EUR", "USD"]).optional(),
+      originalCents: zod
+        .number()
+        .min(1)
+        .max(updateAdminFinanceEntryResponseDetailsOriginalCentsMax)
+        .multipleOf(
+          updateAdminFinanceEntryResponseDetailsOriginalCentsMultipleOf,
+        )
+        .nullish(),
+      exchangeRate: zod
+        .number()
+        .gt(updateAdminFinanceEntryResponseDetailsExchangeRateExclusiveMin)
+        .max(updateAdminFinanceEntryResponseDetailsExchangeRateMax)
+        .nullish(),
+      amountConfirmed: zod.boolean().optional(),
+      reconciliation: zod
+        .enum(["unverified", "reconciled", "reported"])
+        .optional(),
+      method: zod
+        .string()
+        .max(updateAdminFinanceEntryResponseDetailsMethodMax)
+        .optional(),
+      notes: zod
+        .string()
+        .max(updateAdminFinanceEntryResponseDetailsNotesMax)
+        .optional(),
+      classification: zod
+        .enum([
+          "commercial",
+          "prototype",
+          "research_review",
+          "hosting",
+          "maintenance",
+          "training",
+          "other",
+        ])
+        .optional(),
+      documentPath: zod
+        .string()
+        .max(updateAdminFinanceEntryResponseDetailsDocumentPathMax)
+        .nullish(),
+      installment: zod
+        .string()
+        .max(updateAdminFinanceEntryResponseDetailsInstallmentMax)
+        .optional(),
+      externalReference: zod
+        .string()
+        .max(updateAdminFinanceEntryResponseDetailsExternalReferenceMax)
+        .optional(),
+      acquisitionCost: zod.boolean().optional(),
+      paidDate: zod
+        .string()
+        .regex(updateAdminFinanceEntryResponseDetailsPaidDateRegExp)
+        .nullish(),
+      clientId: zod.string().uuid().nullish(),
+      supplierId: zod.string().uuid().nullish(),
+      recurringId: zod.string().uuid().nullish(),
+      cancelled: zod.boolean().optional(),
+    })
+    .optional(),
+});
+
+export const DeleteAdminFinanceEntryParams = zod.object({
+  id: zod.coerce.string().uuid(),
+});
+
+export const MarkAdminFinanceEntryPaidParams = zod.object({
+  id: zod.coerce.string().uuid(),
+});
+
+export const markAdminFinanceEntryPaidResponseAmountCentsMax = 2147483647;
+export const markAdminFinanceEntryPaidResponseAmountCentsMultipleOf = 1;
+
+export const markAdminFinanceEntryPaidResponseDetailsSupplierMax = 160;
+
+export const markAdminFinanceEntryPaidResponseDetailsOriginalCentsMax = 2147483647;
+export const markAdminFinanceEntryPaidResponseDetailsOriginalCentsMultipleOf = 1;
+
+export const markAdminFinanceEntryPaidResponseDetailsExchangeRateExclusiveMin = 0;
+export const markAdminFinanceEntryPaidResponseDetailsExchangeRateMax = 1000;
+
+export const markAdminFinanceEntryPaidResponseDetailsMethodMax = 100;
+
+export const markAdminFinanceEntryPaidResponseDetailsNotesMax = 4000;
+
+export const markAdminFinanceEntryPaidResponseDetailsDocumentPathMax = 500;
+
+export const markAdminFinanceEntryPaidResponseDetailsInstallmentMax = 100;
+
+export const markAdminFinanceEntryPaidResponseDetailsExternalReferenceMax = 200;
+
+export const markAdminFinanceEntryPaidResponseDetailsPaidDateRegExp =
+  new RegExp("^\\d{4}-\\d{2}-\\d{2}$");
+
+export const MarkAdminFinanceEntryPaidResponse = zod.object({
+  id: zod.string().uuid(),
+  projectId: zod.string().uuid().nullable(),
+  projectName: zod.string().nullable(),
+  clientName: zod.string().nullable(),
+  direction: zod.enum(["income", "expense"]),
+  category: zod.enum([
+    "deposit",
+    "balance",
+    "installment",
+    "monthly_fee",
+    "facebook",
+    "google",
+    "replit",
+    "canva",
+    "hosting",
+    "domains",
+    "software",
+    "administration",
+    "accountant",
+    "consulting",
+    "equipment",
+    "research",
+    "other",
+  ]),
+  description: zod.string(),
+  amountCents: zod
+    .number()
+    .min(1)
+    .max(markAdminFinanceEntryPaidResponseAmountCentsMax)
+    .multipleOf(markAdminFinanceEntryPaidResponseAmountCentsMultipleOf),
+  dueDate: zod.coerce.date(),
+  paidAt: zod.coerce.date().nullable(),
+  repeatMonthly: zod.boolean(),
+  createdAt: zod.coerce.date(),
+  details: zod
+    .object({
+      supplier: zod
+        .string()
+        .max(markAdminFinanceEntryPaidResponseDetailsSupplierMax)
+        .optional(),
+      currency: zod.enum(["EUR", "USD"]).optional(),
+      originalCents: zod
+        .number()
+        .min(1)
+        .max(markAdminFinanceEntryPaidResponseDetailsOriginalCentsMax)
+        .multipleOf(
+          markAdminFinanceEntryPaidResponseDetailsOriginalCentsMultipleOf,
+        )
+        .nullish(),
+      exchangeRate: zod
+        .number()
+        .gt(markAdminFinanceEntryPaidResponseDetailsExchangeRateExclusiveMin)
+        .max(markAdminFinanceEntryPaidResponseDetailsExchangeRateMax)
+        .nullish(),
+      amountConfirmed: zod.boolean().optional(),
+      reconciliation: zod
+        .enum(["unverified", "reconciled", "reported"])
+        .optional(),
+      method: zod
+        .string()
+        .max(markAdminFinanceEntryPaidResponseDetailsMethodMax)
+        .optional(),
+      notes: zod
+        .string()
+        .max(markAdminFinanceEntryPaidResponseDetailsNotesMax)
+        .optional(),
+      classification: zod
+        .enum([
+          "commercial",
+          "prototype",
+          "research_review",
+          "hosting",
+          "maintenance",
+          "training",
+          "other",
+        ])
+        .optional(),
+      documentPath: zod
+        .string()
+        .max(markAdminFinanceEntryPaidResponseDetailsDocumentPathMax)
+        .nullish(),
+      installment: zod
+        .string()
+        .max(markAdminFinanceEntryPaidResponseDetailsInstallmentMax)
+        .optional(),
+      externalReference: zod
+        .string()
+        .max(markAdminFinanceEntryPaidResponseDetailsExternalReferenceMax)
+        .optional(),
+      acquisitionCost: zod.boolean().optional(),
+      paidDate: zod
+        .string()
+        .regex(markAdminFinanceEntryPaidResponseDetailsPaidDateRegExp)
+        .nullish(),
+      clientId: zod.string().uuid().nullish(),
+      supplierId: zod.string().uuid().nullish(),
+      recurringId: zod.string().uuid().nullish(),
+      cancelled: zod.boolean().optional(),
+    })
+    .optional(),
+});
+
 export const recordSiteVisitBodyPathMax = 200;
 
 export const RecordSiteVisitBody = zod.object({
@@ -272,6 +4359,47 @@ export const SubmitContactResponse = zod.object({
   leadId: zod.string().optional(),
   duplicate: zod.boolean().optional(),
   notification: zod.enum(["sent", "pending"]).optional(),
+});
+
+/**
+ * @summary Richiede un controllo gratuito del sito
+ */
+export const submitSiteControlRequestBodySiteUrlMin = 3;
+export const submitSiteControlRequestBodySiteUrlMax = 2048;
+
+export const submitSiteControlRequestBodyNomeAttivitaMin = 2;
+export const submitSiteControlRequestBodyNomeAttivitaMax = 160;
+
+export const submitSiteControlRequestBodyEmailMax = 254;
+
+export const submitSiteControlRequestBodyWhatsappMax = 30;
+
+export const submitSiteControlRequestBodyHoneypotMax = 200;
+
+export const SubmitSiteControlRequestBody = zod.object({
+  siteUrl: zod
+    .string()
+    .min(submitSiteControlRequestBodySiteUrlMin)
+    .max(submitSiteControlRequestBodySiteUrlMax),
+  nomeAttivita: zod
+    .string()
+    .min(submitSiteControlRequestBodyNomeAttivitaMin)
+    .max(submitSiteControlRequestBodyNomeAttivitaMax),
+  email: zod
+    .string()
+    .email()
+    .max(submitSiteControlRequestBodyEmailMax)
+    .optional(),
+  whatsapp: zod
+    .string()
+    .max(submitSiteControlRequestBodyWhatsappMax)
+    .optional(),
+  authorization: zod.literal(true),
+  privacyAccepted: zod.literal(true),
+  honeypot: zod
+    .string()
+    .max(submitSiteControlRequestBodyHoneypotMax)
+    .optional(),
 });
 
 export const GetTrackingConfigResponse = zod.object({
