@@ -1036,8 +1036,6 @@ export default function App() {
           <div className="pt-6 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
           <div className="opacity-70 text-center md:text-left">
             © 2026 <strong>PromoApp.it</strong><br className="md:hidden" />
-            <br />
-            <span className="text-xs opacity-60 italic">Sito in fase di realizzazione — non ancora operativo</span>
           </div>
           <div className="flex items-center gap-5">
             <a

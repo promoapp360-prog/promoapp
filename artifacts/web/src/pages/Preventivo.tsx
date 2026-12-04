@@ -656,18 +656,17 @@ export default function Preventivo() {
         <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
           <div className="text-center md:text-left">
             <span className="block text-xs text-indigo-300/60">
-              © {new Date().getFullYear()} Promo<strong className="text-white/70">App</strong>.it · P.IVA 08223951008
+              © {new Date().getFullYear()} Promo<strong className="text-white/70">App</strong>.it
             </span>
             <span className="mt-2 block text-xs text-indigo-300/70">
               <a href="tel:+393793602035" className="hover:text-white transition">+39 379 360 2035</a>
               <span aria-hidden="true"> · </span>
-              <a href="mailto:sophiaderos0@gmail.com" className="hover:text-white transition">sophiaderos0@gmail.com</a>
+              <a href="mailto:promoapp360@gmail.com" className="hover:text-white transition">promoapp360@gmail.com</a>
             </span>
           </div>
           <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-indigo-300/60">
             <Link href="/lavori" className="hover:text-white transition">Lavori</Link>
             <Link href="/siti-web-milano" className="hover:text-white transition">Siti web a Milano</Link>
-            <a href={appPath("/dati-societari.html")} className="hover:text-white transition">Dati societari</a>
             <a href={appPath("/privacy.html")} className="hover:text-white transition">Privacy</a>
             <a href={appPath("/cookie.html")} className="hover:text-white transition">Cookie</a>
             <span>·</span>

@@ -1,7 +1,7 @@
 // @refresh reset
 import { createRoot } from "react-dom/client";
 import { lazy, Suspense } from "react";
-import { Switch, Route, Redirect, Router as WouterRouter } from "wouter";
+import { Switch, Route, Redirect, Router as WouterRouter, useLocation } from "wouter";
 import PreviewPage from "./pages/PreviewPage";
 import PortfolioPage from "./pages/PortfolioPage";
 import Preventivo from "./pages/Preventivo";
@@ -59,6 +59,19 @@ function Routes() {
   );
 }
 
+function SiteConstructionNote() {
+  const [location] = useLocation();
+  if (location === "/admin" || location.startsWith("/admin/") || location === "/gestionale" || location.startsWith("/lavori/")) {
+    return null;
+  }
+
+  return (
+    <div className="border-t border-slate-200 bg-slate-100 px-4 py-2 text-center text-[11px] tracking-wide text-slate-500">
+      Sito in costruzione
+    </div>
+  );
+}
+
 const container = document.getElementById("root")!;
 const existingRoot = (container as any).__reactRoot;
 const root = existingRoot ?? createRoot(container);
@@ -68,6 +81,7 @@ root.render(
   <WouterRouter base={basePath}>
     <PageSEO />
     <Routes />
+    <SiteConstructionNote />
     <CookieConsent />
   </WouterRouter>
 );
