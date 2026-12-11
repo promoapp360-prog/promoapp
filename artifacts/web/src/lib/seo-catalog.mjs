@@ -58,7 +58,7 @@ export default {
   ...Object.fromEntries(["/gestionali", "/app-prenotazioni", "/siti-web-milano"].map((path) => [path, pageContent[path]])),
   "/lavori": {
     title: "Portfolio PromoApp: lavori e progetti | PromoApp.it",
-    description: "Scopri siti, web app e soluzioni digitali realizzati da PromoApp per attività a Milano, Barletta e Reggio Calabria.",
+    description: "Scopri siti, web app e soluzioni digitali realizzati da PromoApp per attività in tutta Italia, dal Nord al Sud.",
     h1: "Progetti digitali realizzati da PromoApp",
     kind: "portfolio",
   },

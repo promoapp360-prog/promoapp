@@ -1,20 +1,6 @@
 [
   {
     "approved": true,
-    "title": "La Bottega degli Artigiani",
-    "businessType": "Impresa di ristrutturazioni · Milano",
-    "need": "Ricevere richieste di sopralluogo qualificate dalle campagne Google, invece di semplici telefonate generiche.",
-    "solution": "Sito con landing dedicata alle ristrutturazioni chiavi in mano e modulo di richiesta in due passaggi.",
-    "features": [
-      "Richiesta sopralluogo in 2 passaggi",
-      "Chiamata e WhatsApp in un tocco",
-      "Recensioni Google in evidenza",
-      "Pagine pronte per Google Ads"
-    ],
-    "image": "/portfolio/bottega-artigiani.webp"
-  },
-  {
-    "approved": true,
     "title": "L'Angolo del Benessere",
     "businessType": "Centro estetico e parrucchiera · Barletta",
     "need": "Far prenotare le clienti in autonomia, a qualsiasi ora, senza gestire tutto al telefono.",
@@ -26,6 +12,20 @@
       "Landing per le sponsorizzate Meta"
     ],
     "image": "/portfolio/angolo-del-benessere.webp"
+  },
+  {
+    "approved": true,
+    "title": "La Bottega degli Artigiani",
+    "businessType": "Impresa di ristrutturazioni · Milano",
+    "need": "Ricevere richieste di sopralluogo qualificate dalle campagne Google, invece di semplici telefonate generiche.",
+    "solution": "Sito con landing dedicata alle ristrutturazioni chiavi in mano e modulo di richiesta in due passaggi.",
+    "features": [
+      "Richiesta sopralluogo in 2 passaggi",
+      "Chiamata e WhatsApp in un tocco",
+      "Recensioni Google in evidenza",
+      "Pagine pronte per Google Ads"
+    ],
+    "image": "/portfolio/bottega-artigiani.webp"
   },
   {
     "approved": true,

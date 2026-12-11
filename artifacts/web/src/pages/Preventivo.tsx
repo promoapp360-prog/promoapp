@@ -41,14 +41,14 @@ const SETTORI = [
 ];
 
 const FEATURES = [
-  { icon: "fa-chart-line",     text: "Gestione Completa: Tutto il tuo business sotto controllo, dal palmo della mano." },
+  { icon: "fa-address-book",   text: "Clienti e storico: schede cliente, appuntamenti e acquisti in un unico posto, da computer e smartphone." },
   { icon: "fa-calendar-check", text: "Richieste online: organizza appuntamenti e disponibilità con le funzioni concordate." },
-  { icon: "fa-hotel",          text: "Hotel, B&B e strutture ricettive" },
-  { icon: "fa-scissors",       text: "Agenda per parrucchieri e centri beauty" },
-  { icon: "fa-boxes-stacked",  text: "Magazzino, prodotti e inventario" },
-  { icon: "fa-cash-register",  text: "Pagamenti e acconti: strumenti e integrazioni da definire nel preventivo." },
+  { icon: "fa-hotel",          text: "Hotel, B&B e strutture ricettive: camere, disponibilità e prenotazioni in un calendario." },
+  { icon: "fa-scissors",       text: "Agenda per parrucchieri e centri beauty: appuntamenti per operatore e per servizio." },
+  { icon: "fa-boxes-stacked",  text: "Magazzino, prodotti e inventario: giacenze e movimenti sempre aggiornati." },
+  { icon: "fa-cash-register",  text: "Pagamenti e acconti: incassi e acconti online, quando previsti nel progetto." },
   { icon: "fa-users",          text: "Fidelity digitale: programmi e promozioni adatti ai tuoi clienti, anche da smartphone." },
-  { icon: "fa-chart-pie",      text: "Report e notifiche automatiche" },
+  { icon: "fa-chart-pie",      text: "Report e notifiche automatiche: promemoria e riepiloghi senza lavoro manuale." },
 ];
 
 type Review = {
@@ -324,7 +324,7 @@ export default function Preventivo() {
             <a href="#progetti" className="flex items-center gap-2 text-indigo-100 text-sm mb-4 min-h-11"
               onClick={() => trackEvent("cta_click", "generale", "hero-projects")}>
               <i className="fas fa-circle-check text-emerald-300" aria-hidden="true" />
-              <span>Già al lavoro per attività di Milano, Barletta e Reggio Calabria. <strong className="underline underline-offset-4 text-white">Guarda i progetti</strong></span>
+              <span>Progetti realizzati per attività in tutta Italia, dal Nord al Sud. <strong className="underline underline-offset-4 text-white">Guarda i progetti</strong></span>
             </a>
             <p className="text-indigo-100 text-sm mb-3">Costi tecnici di funzionamento da 9,90 € al mese, in base al progetto. Importo comunicato prima dell’attivazione.</p>
             <p className="text-indigo-200 text-xs mb-4">{incentive.responseNote}</p>
@@ -442,7 +442,6 @@ export default function Preventivo() {
               ["Realizziamo e attiviamo", "Prepariamo la soluzione per la tua attività e ti accompagniamo nell’avvio."]].map(([title, text], index) =>
               <li key={title} className="glass-card rounded-2xl p-5"><p className="text-emerald-300 font-black mb-2">{index + 1}. {title}</p><p className="text-indigo-200 text-sm">{text}</p></li>)}
           </ol>
-          <p className="text-indigo-200 text-sm mt-4">{prices.note}</p>
         </div>
       </section>
 
@@ -666,7 +665,6 @@ export default function Preventivo() {
           </div>
           <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-indigo-300/60">
             <Link href="/lavori" className="hover:text-white transition">Lavori</Link>
-            <Link href="/siti-web-milano" className="hover:text-white transition">Siti web a Milano</Link>
             <a href={appPath("/privacy.html")} className="hover:text-white transition">Privacy</a>
             <a href={appPath("/cookie.html")} className="hover:text-white transition">Cookie</a>
             <span>·</span>

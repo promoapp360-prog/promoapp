@@ -15,7 +15,7 @@ export default function PortfolioPage() {
       <div className="marketing-container"><div className="max-w-3xl md:col-span-2">
         <span className="sl-kicker">Progetti reali, informazioni verificate</span>
         <h1>Progetti digitali realizzati da PromoApp</h1>
-        <p className="sl-sub">Siti e soluzioni digitali costruiti per attività di Milano, Barletta e Reggio Calabria. Ogni scheda riporta il progetto, il settore, la città e il lavoro svolto.</p>
+        <p className="sl-sub">Siti e soluzioni digitali costruiti per attività in tutta Italia, dal Nord al Sud. Ogni scheda riporta il progetto, il settore, la città e il lavoro svolto.</p>
         <div className="sl-cta">
           <WhatsAppLink placement="portfolio-page">Parliamo del tuo progetto</WhatsAppLink>
           <Link href="/siti-web" className="sl-ghost">Scopri i siti web</Link>

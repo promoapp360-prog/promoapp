@@ -26,7 +26,7 @@ export default function PortfolioExamples({ onCta }: { onCta?: () => void } = {}
     <div className="max-w-5xl mx-auto text-white">
       <p className="text-emerald-300 text-xs font-black uppercase tracking-[0.2em] mb-2">Progetti reali, clienti reali</p>
       <h2 id="progetti-title" className="font-black text-2xl md:text-3xl mb-2">Cosa abbiamo realizzato per attività come la tua</h2>
-      <p className="text-indigo-200 text-sm mb-6 max-w-2xl">Siti web, prenotazioni online e gestionali realizzati per attività a Milano, Barletta e Reggio Calabria.</p>
+      <p className="text-indigo-200 text-sm mb-6 max-w-2xl">Siti web, prenotazioni online e gestionali realizzati per attività in tutta Italia, dal Nord al Sud. Ecco alcuni dei progetti già pubblicati.</p>
       <p className="sm:hidden text-indigo-200 text-xs mb-3" aria-hidden="true">Scorri per vedere tutti i progetti →</p>
       {/* Su mobile le schede scorrono in orizzontale, così i servizi restano raggiungibili senza uno scroll lunghissimo. */}
       <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 pb-3 sm:grid sm:grid-cols-2 sm:overflow-visible sm:mx-0 sm:px-0 sm:pb-0">{approved.map((p) => <article key={p.title} className="glass-card rounded-2xl overflow-hidden flex flex-col shrink-0 w-[85%] snap-center sm:w-auto">

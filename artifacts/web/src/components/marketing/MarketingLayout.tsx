@@ -21,7 +21,7 @@ export default function MarketingLayout({ service = "generale", slug, children, 
         <a href="mailto:promoapp360@gmail.com">promoapp360@gmail.com</a>
       </p>
       <nav aria-label="Informazioni legali" className="flex flex-wrap gap-4 mt-3">
-        <Link href="/lavori">Lavori</Link><Link href="/siti-web-milano">Siti web a Milano</Link>
+        <Link href="/lavori">Lavori</Link>
         <a href={appPath("/privacy.html")}>Privacy</a>
         <a href={appPath("/cookie.html")}>Cookie</a>
         <button type="button" onClick={() => window.dispatchEvent(new Event("promoapp-cookie-settings"))}>Preferenze cookie</button>
